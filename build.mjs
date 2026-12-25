@@ -1,0 +1,72 @@
+import { build } from "esbuild";
+import {
+  mkdirSync,
+  copyFileSync,
+  readFileSync,
+  writeFileSync,
+  readdirSync,
+} from "node:fs";
+import { createHash } from "node:crypto";
+mkdirSync("dist", { recursive: true });
+const hash = (data) => createHash("sha256").update(data).digest("hex");
+const model = readFileSync("u2netp.onnx");
+if (
+  hash(model) !==
+  "309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8"
+)
+  throw Error("Invalid U2Net weights");
+const files = [
+  "index.html",
+  "demo.jpg",
+  "demo.png",
+  "writer.js",
+  "manifest.webmanifest",
+  "192.png",
+  "512.png",
+  "u2netp.onnx",
+];
+for (const name of files) copyFileSync(name, "dist/" + name);
+for (const [folder, names] of [
+  [
+    "onnxruntime-web",
+    [
+      "ort.wasm.min.js",
+      "ort-wasm-simd-threaded.wasm",
+      "ort-wasm-simd-threaded.mjs",
+    ],
+  ],
+  [
+    "@huggingface/transformers",
+    [
+      "transformers.min.js",
+      "ort-wasm-simd-threaded.jsep.mjs",
+      "ort-wasm-simd-threaded.jsep.wasm",
+    ],
+  ],
+]) {
+  for (const name of names)
+    copyFileSync("node_modules/" + folder + "/dist/" + name, "dist/" + name);
+}
+await build({
+  entryPoints: ["main.js"],
+  outfile: "dist/app.js",
+  minify: true,
+  bundle: true,
+  define: {
+    SUPA_URL: JSON.stringify(process.env.SUPABASE_URL || ""),
+    SUPA_PUBLIC: JSON.stringify(process.env.SUPABASE_ANON_KEY || ""),
+  },
+});
+const assets = readdirSync("dist").filter((n) => n !== "sw.js");
+const version = hash(
+  assets.map((n) => hash(readFileSync("dist/" + n))).join(""),
+).slice(0, 14);
+writeFileSync(
+  "dist/sw.js",
+  'const version="katino-' +
+    version +
+    '",assets=' +
+    JSON.stringify(assets) +
+    ";\n" +
+    readFileSync("sw.js"),
+);

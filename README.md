@@ -1,21 +1,17 @@
-# Katino Studio
+# Katino Studio 3
 
-استودیوی محلی تیزر محصول برای فارسی و انگلیسی. عکس وسط کادر را انتخاب کنید، پس‌زمینه را حذف کنید و نام و متن محصول را بنویسید. هر سبک را جداگانه خروجی بگیرید. هنگام ضبط تب را فعال نگه دارید. صدا در فایل نهایی پخش می‌شود.
+استودیو را انتخاب کن، عکس باکیفیت محصول را وارد کن و پس‌زمینه را حذف کن. برای موبایل ضعیف پیش‌نمایش اقتصادی و خروجی HD پیشنهاد می‌شود. رنگ گرم اختیاری است. برای نمایش رنگ واقعی محصول آن را خاموش کن.
 
-## Local setup
+## Web and PWA
+Node 22 or 24. Run `npm ci --ignore-scripts` then `npm start`. Visit http://127.0.0.1:8766. No Python or Ollama needed. For static hosting run `npm run build` and serve the contents of dist via HTTPS with correct .wasm and .mjs MIME types. Install from the browser menu. The service worker caches the app and U²-Net after first load. The optional writer separately downloads Qwen2.5-0.5B-Instruct q4 from Hugging Face on first use. Check generated copy. Use templates on low-memory devices. Model downloads may fail on restricted networks.
 
-Use Python 3.11 or 3.12 and Node 20+. In the project folder run
+Atelier relights a flat cutout using composited studio lighting. Use a high-resolution upright photo. Smoke, water and dust modes use a 3D stage when available. Previews are silent. Supported browsers encode at 24 fps with WebCodecs, H.264 MP4 for silent video when available, VP8/Opus WebM with audio. MediaRecorder fallback is real time. Short tracks loop. Keep the tab active. Rendering can be slower than playback. Use cleared audio and product photos.
 
-    python -m venv .venv
-    source .venv/bin/activate
-    python -m pip install -r requirements.txt
-    npm ci
-    npm start
+## Android
+Run `npm run android` after installing dependencies. Open android/ in Android Studio (JDK 17, SDK 34), build debug APK or run `./gradlew assembleDebug` inside android. Output is app/build/outputs/apk/debug/app-debug.apk. Use a modern Android System WebView. Export opens the share sheet. Release signing and store setup are separate.
 
-On Windows replace the activation line with `.venv\Scripts\activate.bat` in cmd. Visit http://127.0.0.1:8765 in desktop Chrome. For the prebuilt ZIP, skip Node and use `python server.py` after installing Python dependencies. No cloud API keys. Only run on your own computer.
+## Optional accounts
+Use a dedicated Supabase project. Run accounts.sql once, enable email login and set the confirmation URL. Set SUPABASE_URL and SUPABASE_ANON_KEY (public client key only) before building. Never bundle a service key. Promote a confirmed account by UUID in SQL editor with `update public.katino_members set manager=true where id='YOUR-UUID';`. Managers can grant 30 days or revoke access. No automatic billing or paid export enforcement. Without configuration the editor runs as guest.
 
-- First background removal downloads U²-Net small (~4.6 MB, danielgatis/rembg release) if absent. Runs locally with ONNX Runtime. Review edges on glass. Original restores your photo.
-- For optional copywriting install Ollama, run `ollama pull qwen2.5:1.5b` and keep Ollama running locally. Provide product name and description in Tagline. The script button replaces the three editable captions. Verify generated claims before publication.
-- Smoke, ripples and particles are procedural effects. Three.js renders the camera, ring and platform when WebGL2 is available. The product remains a flat image. For each cut the editor looks for sudden energy increases within 320 ms of its target. Short audio loops. Preview is silent. Export is real-time MP4 or WebM depending on browser codecs.
-- Demo photo from [Unsplash](https://images.unsplash.com/photo-1541643600914-78b084683601?w=1600&q=90), cutout generated locally. Unofficial technical demo. Replace with your own product and use cleared music.
-- Linux smoke test with server running requires Python playwright and /usr/bin/chromium. Run `python smoke_test.py` to test segmentation and save all three exports in /tmp using a synthetic audio test signal.
+## Checks and credits
+smoke_test.py is an optional Linux Playwright test with Chromium and a local running site. It exports all four looks using a synthetic audio test signal. Demo image from [Unsplash](https://images.unsplash.com/photo-1541643600914-78b084683601?w=1600&q=90), unofficial demo only. [U²-Net](https://github.com/xuebinqin/U-2-Net) weights via [rembg](https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx). [Qwen ONNX](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct).

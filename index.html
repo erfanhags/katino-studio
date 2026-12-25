@@ -4,7 +4,10 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   /><title>Katino Studio</title>
-  <style>
+  <link rel="manifest" href="manifest.webmanifest" /><meta
+    name="theme-color"
+    content="#111214"
+  /><link rel="icon" href="192.png" /><style>
     * {
       box-sizing: border-box;
     }
@@ -164,6 +167,14 @@
         position: static;
       }
     }
+    canvas {
+      height: min(60vh, 620px);
+    }
+    @media (max-width: 680px) {
+      canvas {
+        height: 36vh;
+      }
+    }
   </style>
   <header dir="ltr">
     <b
@@ -172,6 +183,25 @@
       ></b
     ><button id="lang">English</button>
   </header>
+  <details id="account" hidden>
+    <summary data-en="Account and plan">حساب و اشتراک</summary>
+    <div id="credentials">
+      <input
+        id="email"
+        placeholder="Email"
+        type="email"
+        autocomplete="email"
+      /><input id="password" placeholder="Password" type="password" /><button
+        id="login"
+        data-en="Sign in"
+      >
+        ورود</button
+      ><button id="join" data-en="Sign up">ثبت نام</button>
+    </div>
+    <output id="membership"></output
+    ><button hidden id="logout" data-en="Sign out">خروج</button>
+    <div id="members"></div>
+  </details>
   <main>
     <fieldset id="formBox">
       <h2 data-en="Product video">تیزر محصول</h2>
@@ -189,12 +219,19 @@
         ><span data-en="Brand or product">برند یا نام محصول</span
         ><input id="brand" dir="auto" maxlength="32" value="N°5"
       /></label>
+      <label
+        ><span data-en="Caption engine">روش نوشتن متن</span
+        ><select id="model">
+          <option data-en="Instant template">قالب آماده</option>
+          <option data-en="Qwen AI · downloads hundreds of MB">
+            هوش مصنوعی Qwen · دانلود چندصد مگابایت
+          </option>
+        </select></label
+      >
       <div class="row">
         <button id="cut" data-en="Remove background">حذف پس‌زمینه</button
         ><button id="reset" data-en="Original">عکس اصلی</button
-        ><button id="scriptBtn" data-en="Write · Ollama">
-          سناریو · Ollama
-        </button>
+        ><button id="scriptBtn" data-en="Write captions">ساخت متن</button>
       </div>
       <label
         ><span data-en="Opening">شروع</span
@@ -212,6 +249,7 @@
         <label
           ><span data-en="Style">سبک</span
           ><select id="styleId">
+            <option data-en="Atelier · amber">استودیو · کهربایی</option>
             <option data-en="Smoke">دود</option>
             <option data-en="Ripples">موج آب</option>
             <option data-en="Dust">ذرات</option>
@@ -234,6 +272,30 @@
           </select></label
         >
       </div>
+      <div class="row">
+        <label
+          ><span data-en="Preview">پیش‌نمایش</span
+          ><select id="preview">
+            <option value=".5" data-en="Light">سبک</option>
+            <option value=".33333" data-en="Economy">اقتصادی</option>
+            <option value="1" data-en="Full">کامل</option>
+          </select></label
+        >
+        <label
+          ><span data-en="Export">خروجی</span
+          ><select id="quality">
+            <option value="1">HD</option>
+            <option value="1.5">Full HD</option>
+            <option value=".66667">SD</option>
+          </select></label
+        >
+      </div>
+      <label
+        ><input type="checkbox" style="width: auto" id="warm" checked />
+        <span data-en="Warm colour grade · Atelier"
+          >تون گرم در سبک استودیو</span
+        ></label
+      >
       <label
         ><span data-en="Music · cuts follow transients"
           >موسیقی برای تنظیم برش‌ها</span
@@ -262,5 +324,6 @@
   </main>
   <small id="status" role="status"></small
   ><a id="save" hidden></a>
+  <script src="ort.wasm.min.js"></script>
   <script src="app.js"></script>
 </html>

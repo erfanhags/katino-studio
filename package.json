@@ -1,17 +1,28 @@
 {
   "name": "katino-studio",
-  "version": "1.0.0",
+  "version": "3.0.0",
   "description": "",
   "scripts": {
-    "build": "esbuild main.js --bundle --minify --outfile=app.js",
-    "start": "npm run build && python server.py"
+    "build": "node build.mjs",
+    "start": "npm run build && esbuild --servedir=dist --serve=127.0.0.1:8766",
+    "android": "npm run build && cap sync android"
   },
   "keywords": [],
   "author": "",
   "type": "commonjs",
   "dependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/cli": "^6.2.4",
+    "@capacitor/core": "^6.2.4",
+    "@capacitor/filesystem": "^6.0.4",
+    "@capacitor/share": "^6.0.4",
+    "@huggingface/transformers": "^3.5.2",
+    "@supabase/supabase-js": "^2.49.8",
     "esbuild": "^0.25.12",
-    "three": "^0.170.0"
+    "mp4-muxer": "^5.2.2",
+    "onnxruntime-web": "^1.20.1",
+    "three": "^0.170.0",
+    "webm-muxer": "^5.1.4"
   },
   "devDependencies": {
     "prettier": "^3.5.3"

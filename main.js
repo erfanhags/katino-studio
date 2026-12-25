@@ -1,3 +1,12 @@
+import "./accounts.js";
+import { atelier } from "./atelier.js";
+import { exportFilm } from "./encoder.js";
+import { removeBackground, generate } from "./ai.js";
+import { Capacitor } from "@capacitor/core";
+import { Filesystem, Directory } from "@capacitor/filesystem";
+import { Share } from "@capacitor/share";
+if (!Capacitor.isNativePlatform() && "serviceWorker" in navigator)
+  navigator.serviceWorker.register("./sw.js");
 import { stage } from "./stage.js";
 
 const $ = (id) => document.getElementById(id),
@@ -8,7 +17,7 @@ const $ = (id) => document.getElementById(id),
   save = $("save");
 let en = false,
   img = null,
-  t = 0.16,
+  t = 0.74,
   playing = true,
   busy = false,
   last = performance.now(),
@@ -18,7 +27,7 @@ const say = (fa, eng) => (en ? eng : fa),
   seconds = () => +$("duration").value;
 function info() {
   $("status").textContent = say(
-    "عکس روی دستگاه شما می‌ماند. سه سبک را جداگانه خروجی بگیر.",
+    "عکس روی دستگاه شما می‌ماند. چهار سبک را جداگانه خروجی بگیر.",
     "Photos stay on your device. Export each style separately.",
   );
 }
@@ -59,7 +68,8 @@ $("file").onchange = async (e) => {
     $("line").value = "";
     $("cta").value = "";
     $("filename").textContent = f.name;
-    t = 0;
+    t = 0.72;
+    dirty = true;
     info();
   } catch {
     $("status").textContent = say("تصویر باز نشد", "Invalid image");
@@ -84,13 +94,22 @@ function title(s, y, size, color, width) {
 }
 function draw() {
   const h = +$("ratio").value;
-  if (c.height !== h) c.height = h;
+  const scale = busy ? +$("quality").value : +$("preview").value;
+  const w = Math.round(360 * scale) * 2,
+    v = Math.round((w * h) / 1440) * 2;
+  if (c.width !== w || c.height !== v) {
+    c.width = w;
+    c.height = v;
+  }
+  g.setTransform(w / 720, 0, 0, v / h, 0, 0);
   paint(h);
   seek.value = t * 1000;
   $("time").value = (t * seconds()).toFixed(1) + "/" + seconds();
 }
 function run(v) {
   playing = v;
+  last = performance.now();
+  dirty = true;
   play.textContent = v ? "Ⅱ" : "▶";
 }
 play.onclick = () => run(!playing);
@@ -98,7 +117,27 @@ seek.oninput = () => {
   run(false);
   t = seek.value / 1000;
 };
+let encoding = false,
+  dirty = true;
+if (navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4)
+  $("preview").selectedIndex = 1;
+document.addEventListener("visibilitychange", () => {
+  if (!busy) last = performance.now();
+});
+document.addEventListener("input", () => (dirty = true));
+document.addEventListener("click", () => (dirty = true));
 function loop(now) {
+  if (
+    encoding ||
+    (!busy &&
+      (document.hidden ||
+        now - last < ($("preview").selectedIndex === 1 ? 64 : 39) ||
+        (!playing && !dirty)))
+  ) {
+    requestAnimationFrame(loop);
+    return;
+  }
+  dirty = false;
   if (playing) {
     t += Math.max(0, now - last) / (seconds() * 1000);
     if (t >= 1) {
@@ -118,7 +157,71 @@ function lock(v) {
   busy = v;
   for (let id of ["formBox", "play", "seek", "lang"]) $(id).disabled = v;
 }
+function publish(blob, ext) {
+  if (save.href) URL.revokeObjectURL(save.href);
+  save.href = URL.createObjectURL(blob);
+  save.download = "Katino-" + $("styleId").selectedIndex + "." + ext;
+  save.textContent = say("دانلود دوباره", "Download again") + " · " + ext;
+  save.hidden = false;
+  info();
+  if (Capacitor.isNativePlatform()) {
+    save.onclick = async (e) => {
+      e.preventDefault();
+      try {
+        const reader = new FileReader();
+
+        const data = await new Promise((ok, no) => {
+          reader.onload = () => ok(reader.result.split(",")[1]);
+          reader.onerror = no;
+          reader.readAsDataURL(blob);
+        });
+        const { uri } = await Filesystem.writeFile({
+          path: save.download,
+          data,
+          directory: Directory.Cache,
+        });
+        await Share.share({ files: [uri] });
+      } catch {
+        note(say("اشتراک‌گذاری انجام نشد", "Sharing cancelled or unavailable"));
+      }
+    };
+    save.textContent = say("ذخیره یا اشتراک", "Save or share");
+  }
+  save.click();
+}
 $("render").onclick = async () => {
+  if (
+    window.VideoEncoder &&
+    window.VideoFrame &&
+    (!track || window.AudioEncoder)
+  ) {
+    save.hidden = true;
+    lock(true);
+    run(false);
+    encoding = true;
+    t = 0;
+    draw();
+    try {
+      const result = await exportFilm(c, seconds(), track, (p) => {
+        t = p;
+        draw();
+        $("render").textContent =
+          say("رندر ", "Rendering ") + Math.round(p * 100) + "%";
+      });
+      publish(result, result.type.split("/")[1]);
+      return;
+    } catch (e) {
+      console.warn("Using MediaRecorder", e);
+    } finally {
+      encoding = false;
+      lock(false);
+      dirty = true;
+      $("render").textContent = en
+        ? $("render").dataset.en
+        : $("render").dataset.fa;
+    }
+  }
+
   save.hidden = true;
   const fail = () => {
     source?.stop();
@@ -165,13 +268,7 @@ $("render").onclick = async () => {
       source?.stop();
       stream.getTracks().forEach((x) => x.stop());
       lock(false);
-      if (save.href) URL.revokeObjectURL(save.href);
-      save.href = URL.createObjectURL(new Blob(chunks, { type: mimeType }));
-      save.download = "Katino-" + $("styleId").selectedIndex + "." + ext;
-      save.textContent = say("دانلود دوباره", "Download again") + " · " + ext;
-      save.hidden = false;
-      info();
-      save.click();
+      publish(new Blob(chunks, { type: mimeType }), ext);
     };
     rec.start();
     if (track) source.start();
@@ -201,53 +298,45 @@ $("reset").onclick = () => {
   isolated = false;
   t = 0;
 };
-async function local(path, body, apply) {
+async function task(fn) {
   $("formBox").disabled = true;
-  note(say("پردازش محلی…", "Running locally…"));
+  $("lang").disabled = true;
+  note(say("پردازش روی دستگاه…", "Processing on device…"));
   try {
-    const r = await fetch("/" + path, {
-      method: "POST",
-      headers: { "X-Studio": "1" },
-      body,
-    });
-    if (!r.ok) throw Error();
-    await apply(r);
+    await fn();
     note("✓");
-  } catch {
+  } catch (e) {
+    console.error(e);
     note(
-      path === "cut"
-        ? say(
-            "سرور محلی و مدل U²-Net را بررسی کن",
-            "Check local server and U²-Net",
-          )
-        : say(
-            "مدل qwen2.5:1.5b را در Ollama اجرا کن",
-            "Start Ollama with qwen2.5:1.5b",
-          ),
+      say(
+        "پردازش ناموفق بود، حافظه یا اتصال دانلود مدل را بررسی کن",
+        "Model failed. Check memory or download access.",
+      ),
     );
   } finally {
     $("formBox").disabled = false;
+    $("lang").disabled = false;
   }
 }
-$("cut").onclick = async () =>
-  local(
-    "cut",
-    $("file").files[0] || (await (await fetch("demo.jpg")).blob()),
-    async (r) => {
-      img = await createImageBitmap(await r.blob());
-      isolated = true;
-      t = 0;
-    },
-  );
+$("cut").onclick = () =>
+  task(async () => {
+    img = await removeBackground(original);
+    isolated = true;
+    t = 0.72;
+    dirty = true;
+  });
 $("scriptBtn").onclick = () =>
-  local(
-    "script",
-    JSON.stringify({ en, product: $("brand").value + " " + $("line").value }),
-    async (r) => {
-      const lines = await r.json();
-      ["hook", "line", "cta"].forEach((id, i) => ($(id).value = lines[i]));
-    },
-  );
+  task(async () => {
+    const product = [$("brand").value, $("line").value].join(" ").trim();
+    if (!product)
+      return alert(say("نام محصول را بنویس", "Enter a product name"));
+    const lines = $("model").selectedIndex
+      ? await generate(product, en, note)
+      : en
+        ? ["Take a closer look", product, "Explore the collection"]
+        : ["از نزدیک ببین", product, "مشاهده مجموعه"];
+    ["hook", "line", "cta"].forEach((id, i) => ($(id).value = lines[i]));
+  });
 $("mute").onclick = () => {
   track = null;
   peaks = [];
@@ -306,7 +395,23 @@ function snap(f) {
   return best;
 }
 function paint(h) {
-  const mode = $("styleId").selectedIndex,
+  if ($("styleId").selectedIndex === 0) {
+    if (!img?.width || img.complete === false) return;
+    const labels = {};
+    for (const id of ["hook", "brand", "line", "cta"]) labels[id] = $(id).value;
+    atelier(
+      g,
+      h,
+      img,
+      t,
+      [0, ...[0.19, 0.37, 0.56].map(snap), 1],
+      labels,
+      busy ? Math.round(c.width * 2.2) : Math.round(c.width * 1.6),
+      $("warm").checked,
+    );
+    return;
+  }
+  const mode = $("styleId").selectedIndex - 1,
     m = Math.min(720, h);
   const cuts = [
     0,
