@@ -1,3 +1,4 @@
+import { foley } from "./foley.js";
 import { createIntake } from "./intake.js";
 import { commercial, plan, shotNumber } from "./commercial.js";
 import { setupUI, icon } from "./ui.js";
@@ -201,6 +202,7 @@ function publish(blob, ext) {
 }
 $("render").onclick = async () => {
   if (busy || !ready || $("formBox").disabled) return;
+  if (effectKey) syncFX();
   run(false);
   if (
     window.VideoEncoder &&
@@ -309,6 +311,7 @@ function previewSound() {
   monitor?.stop();
   monitor = null;
   if (busy || quiet || !track || !playing) return;
+  if (effectKey) syncFX();
   ctx.resume();
   monitor = ctx.createBufferSource();
   monitor.buffer = track;
@@ -372,7 +375,27 @@ $("scriptBtn").onclick = () =>
         "AI unavailable. Applied template.",
       );
   });
+let effectKey = "";
+function syncFX() {
+  const cuts = cutList(),
+    key = [seconds(), ...cuts].join("/");
+  if (key === effectKey) return;
+  ctx ??= new AudioContext();
+  track = foley(ctx, seconds(), cuts);
+  effectKey = key;
+  ui.music(track, say("صدای حرکت و ضربه", "Whooshes and impacts"));
+}
+$("effects").onclick = () => {
+  run(false);
+  peaks = [];
+  $("music").value = "";
+  syncFX();
+  ui.timeline();
+  t = 0;
+  dirty = true;
+};
 $("mute").onclick = () => {
+  effectKey = "";
   track = null;
   peaks = [];
   $("music").value = "";
@@ -389,6 +412,7 @@ $("music").onchange = async (e) => {
   run(false);
   try {
     ctx ??= new AudioContext();
+    effectKey = "";
     track = await ctx.decodeAudioData(await file.arrayBuffer());
     const a = track.getChannelData(0),
       n = Math.round(track.sampleRate * 0.02);
@@ -441,7 +465,14 @@ function snap(f) {
   return best;
 }
 function cutList() {
-  if (intake?.model) return plan(2, seconds(), snap);
+  if (intake?.model)
+    return plan(
+      $("styleId").selectedIndex === 8 && $("travel").selectedIndex === 0
+        ? 4
+        : 2,
+      seconds(),
+      snap,
+    );
   const count = intake?.rows.length || 0;
   if (count !== 1 || $("styleId").selectedIndex >= 4)
     return plan(count, seconds(), snap);

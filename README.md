@@ -38,3 +38,7 @@ Use a dedicated Supabase project. Run accounts.sql once, enable email login and 
 
 ## Checks and credits
 smoke_test.py is an optional Linux Playwright test with Chromium and a local running site. Run it with python smoke_test.py while npm start is serving the app, or set KATINO_URL. It exercises offline reload, multi-file upload, reordering and removal, segmentation, both editors, undo, mobile layout, audio and downloads. Segmentation fixture from [Unsplash](https://images.unsplash.com/photo-1541643600914-78b084683601?w=1600&q=90), unofficial demo only. [U²-Net](https://github.com/xuebinqin/U-2-Net) weights via [rembg](https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx). [Qwen ONNX](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct).
+
+## Cinematic edit
+
+The Studio scene with Cinematic motion and a cutout uses a close-up reveal, oversized brand type, alternating product rows, a detail pass and a reflective end frame. Four views give the complete five-shot edit. With a reconstructed model the middle array rotates through a full turn. Choose Slow push for the simpler orbit. In Edit → Music, select transition sound effects to generate air and impact sounds locally, or use an uploaded track. Selecting one replaces the other. The site sample uses the four original renders, captions and generated sound effects, with audio converted to AAC for MP4 playback.

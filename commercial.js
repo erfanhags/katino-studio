@@ -209,6 +209,260 @@ function caption(g, text, x, y, size, weight, space, max, alpha) {
   g.fillText(text, track / 2, 0);
   g.restore();
 }
+// Alternate a low-key reveal, a graphic wide shot, a diagonal array,
+// a near-lens pass and a reflective packshot. All times are shot-relative.
+function campaign(g, h, o, index, u, last) {
+  const { model, pic, labels, color, power, angle, size, az, mini } = o;
+  const H = hue(color),
+    wide = h < 640,
+    unit = Math.min(720, h),
+    a = power / 100;
+  const scene = last ? 4 : index === 0 ? 0 : 1 + ((index - 1) % 3);
+  const ease = 1 - (1 - u) ** 4,
+    ramp = smooth(u),
+    push = 0.6 * ease + 0.4 * u;
+  const tone = (l, d = 0) => "hsl(" + (H + d) + " 94% " + l + "%)";
+  const light = scene === 2;
+  g.save();
+  gradient(
+    g,
+    [0, h, 720, 0],
+    light
+      ? [
+          [0, tone(78, 8)],
+          [0.48, "#fff6df"],
+          [1, tone(88, 10)],
+        ]
+      : scene === 1
+        ? [
+            [0, tone(36, -12)],
+            [0.64, tone(54)],
+            [1, tone(71, 12)],
+          ]
+        : [
+            [0, "#070507"],
+            [0.46, tone(scene === 0 ? 6 : 15, -12)],
+            [1, tone(scene === 0 ? 22 : 39)],
+          ],
+  );
+  g.fillRect(0, 0, 720, h);
+  const title = labels.brand.trim(),
+    line = labels.cta || labels.line;
+  const split = wide && !!(title || line);
+  const cx = split ? 494 : 360;
+  if (scene !== 2) {
+    g.save();
+    g.globalAlpha = a;
+    glow(
+      g,
+      scene === 4 ? cx : 240 + 260 * push,
+      h * 0.43,
+      490,
+      h * 0.84,
+      tone(scene === 0 ? 44 : 62, 5),
+    );
+    glow(g, scene === 4 ? cx : 420, h * 0.51, 270, h * 0.57, tone(78, 12));
+    g.translate(360 + 120 * (ramp - 0.5), h * 0.5);
+    g.rotate(-0.53);
+    gradient(
+      g,
+      [-470, 0, 470, 0],
+      [
+        [0, "#0000"],
+        [0.24, "#ffecb52b"],
+        [0.25, "#0000"],
+        [0.69, "#0000"],
+        [0.75, "#fff3d436"],
+        [0.88, "#0000"],
+      ],
+    );
+    g.fillRect(-470, -1400, 940, 2800);
+    g.restore();
+  }
+  if (scene === 1 && title) {
+    g.save();
+    g.translate(360, h * 0.49);
+    g.rotate(-0.095);
+    caption(g, title, 0, 0, Math.min(h * 0.67, 284), 800, -5, 681, 0.97);
+    g.restore();
+  }
+  if (scene === 4) {
+    gradient(
+      g,
+      [0, h * 0.72, 0, h],
+      [
+        [0, "#0000"],
+        [0.32, "#14080a88"],
+        [1, "#08050afb"],
+      ],
+    );
+    g.fillRect(0, h * 0.72, 720, h * 0.28);
+    glow(g, cx, h * 0.818, 369, h * 0.068, tone(48));
+  }
+  const obj = model || pic;
+  function take(
+    x,
+    y,
+    height,
+    rotation,
+    yaw,
+    pitch,
+    opacity = 1,
+    reflect = false,
+  ) {
+    const k = (height / obj.height) * size,
+      w = obj.width * k,
+      v = obj.height * k;
+    g.save();
+    g.translate(x, y);
+    g.globalAlpha = opacity;
+    if (reflect) g.scale(1, -1);
+    g.rotate(rotation + (angle * PI) / 180);
+    if (model)
+      model.draw(
+        g,
+        w,
+        v,
+        yaw + ((model.offset || 0) * PI) / 180,
+        pitch + ((model.pitch || 0) * PI) / 180,
+        power,
+        az,
+        mini,
+      );
+    else g.drawImage(pic, -w / 2, -v / 2, w, v);
+    g.restore();
+  }
+  const fit = Math.min(h, ((split ? 330 : 610) * obj.height) / obj.width);
+  if (scene === 0) {
+    take(
+      385 - 62 * u,
+      h * (0.87 - 0.21 * u),
+      Math.min(1.95 * h, (990 * obj.height) / obj.width) * (1.08 - 0.13 * u),
+      -0.32 + 0.15 * u,
+      -0.45 + 0.65 * u,
+      0.08,
+    );
+    g.save();
+    g.translate(720 * push + 70 * Math.cos((az * PI) / 180), h / 2);
+    g.rotate(-0.34);
+    gradient(
+      g,
+      [-670, 0, 670, 0],
+      [
+        [0, "#070409f7"],
+        [0.26, "#080309da"],
+        [0.42, "#10050753"],
+        [0.5, "#ffebc20f"],
+        [0.59, "#0c02032a"],
+        [0.78, "#080407ed"],
+        [1, "#040204"],
+      ],
+    );
+    g.globalAlpha = 0.95 - 0.54 * ramp;
+    g.fillRect(-1500, -1500, 3000, 3000);
+    g.restore();
+  } else if (scene === 1) {
+    const z = Math.min(h, (600 * obj.height) / obj.width);
+    glow(g, 360, h * 0.895, 180, 22, "#36060899");
+    take(
+      360 + 35 * (u - 0.5),
+      h * (0.47 + 0.15 * (1 - ease)),
+      z * (0.65 + 0.21 * push),
+      0.37 - 0.58 * push,
+      0.94 - 1.42 * push,
+      0.68 - 0.56 * push,
+    );
+    if (labels.line)
+      caption(g, labels.line, 360, h * 0.938, unit * 0.039, 750, 3, 614, ease);
+  } else if (scene === 2) {
+    const z = Math.min(h * 0.75, (310 * obj.height) / obj.width),
+      gap = Math.max(182, (z * obj.width) / obj.height + 28);
+    g.save();
+    g.translate(360, h * 0.5);
+    g.rotate(-0.35);
+    for (const i of [-2, -1, 1, 2, 0]) {
+      if (Math.abs(i * gap) > 630) continue;
+      const dy = (i % 2 ? -1 : 1) * (push - 0.55) * h * 0.47;
+      take(i * gap, dy, z, 0, model ? 2 * PI * ramp : 0.32 - 0.65 * u, 0.014);
+    }
+    g.restore();
+  } else if (scene === 3) {
+    take(
+      labels.hook && wide ? 226 : 360,
+      h * 0.52,
+      Math.min(h * 1.14, (644 * obj.height) / obj.width) * (1.22 - 0.48 * push),
+      0.44 - 0.49 * push,
+      -0.56 + 0.9 * push,
+      -0.24 + 0.32 * u,
+    );
+    if (labels.hook)
+      caption(
+        g,
+        labels.hook,
+        wide ? 518 : 360,
+        h * (wide ? 0.5 : 0.865),
+        unit * 0.076,
+        750,
+        0,
+        wide ? 305 : 600,
+        ease,
+      );
+  } else {
+    const z =
+      fit *
+      (wide ? 0.69 : title || line ? 0.54 : 0.69) *
+      (1 + 0.12 * (1 - push));
+    const floor = h * (wide || (!title && !line) ? 0.823 : 0.677);
+    const tilt = 0.085 * (1 - ease),
+      yaw = 0.38 * (1 - push);
+    if (!model) take(cx, floor + (z * size) / 2, z, -tilt, yaw, 0, 0.14, true);
+    glow(
+      g,
+      cx,
+      floor,
+      Math.max(92, ((z * obj.width) / obj.height) * 0.88),
+      h * 0.029,
+      "#090406f7",
+    );
+    take(cx, floor - (z * size) / 2, z, tilt, yaw, 0.035);
+    const tx = wide ? 194 : 360,
+      ty = h * (wide ? 0.454 : 0.788);
+    caption(
+      g,
+      title,
+      tx,
+      ty + 14 * (1 - ease),
+      wide ? 93 : 108,
+      800,
+      -1,
+      wide ? 292 : 615,
+      ease,
+    );
+    caption(
+      g,
+      line,
+      tx,
+      ty + (title ? (wide ? 65 : 92) : 0),
+      wide ? 18 : 32,
+      620,
+      1.3,
+      wide ? 286 : 615,
+      smooth(u * 4),
+    );
+  }
+  if (o.particles && !light) {
+    for (let j = 1; j <= 52; j++) {
+      const p = (j * 0.618 + o.t * 0.19) % 1;
+      g.fillStyle = "#ffedbd";
+      g.globalAlpha = 0.24 * sin(p * PI);
+      g.beginPath();
+      g.arc((j * 193.3 + u * 12) % 720, h * (1 - p), j % 9 ? 0.68 : 2, 0, 7);
+      g.fill();
+    }
+  }
+  g.restore();
+}
+
 export function commercial(g, h, o) {
   const { t, cuts, labels, travel, size, angle, isolated } = o;
   const pic = o.model || o.pic;
@@ -216,6 +470,8 @@ export function commercial(g, h, o) {
     first = index === 0,
     last = index === cuts.length - 2;
   const u = clip((t - cuts[index]) / (cuts[index + 1] - cuts[index]));
+  if (o.style === 8 && isolated && travel === 0)
+    return campaign(g, h, o, index, u, last);
   const e = travel === 2 ? 0.5 : smooth(u);
   const wide = h < 640,
     mid = !first && !last;
