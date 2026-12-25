@@ -1,0 +1,19 @@
+{
+  "name": "katino-studio",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "esbuild main.js --bundle --minify --outfile=app.js",
+    "start": "npm run build && python server.py"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "dependencies": {
+    "esbuild": "^0.25.12",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.5.3"
+  }
+}
