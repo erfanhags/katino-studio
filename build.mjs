@@ -19,8 +19,7 @@ if (
 const files = [
   "index.html",
   "studio.css",
-  "demo.jpg",
-  "demo.png",
+  "intake.css",
   "writer.js",
   "manifest.webmanifest",
   "192.png",
@@ -59,7 +58,8 @@ await build({
     SUPA_PUBLIC: JSON.stringify(process.env.SUPABASE_ANON_KEY || ""),
   },
 });
-cpSync("assets", "dist/assets", { recursive: true });
+mkdirSync("dist/assets", { recursive: true });
+cpSync("show", "dist/show", { recursive: true });
 for (const [family, part, name] of [
   ["vazirmatn", "arabic", "vazir"],
   ["manrope", "latin", "manrope"],
@@ -84,8 +84,15 @@ for (const name of [
     "dist/assets/" + name.split("/").pop() + "-license.txt",
   );
 const assets = readdirSync("dist")
-  .filter((n) => n !== "sw.js" && n !== "assets")
-  .concat(readdirSync("dist/assets").map((n) => "assets/" + n));
+  .filter(
+    (n) => !["show", "assets", "sw.js", "demo.png", "demo.jpg"].includes(n),
+  )
+  .concat(
+    readdirSync("dist/assets")
+      .filter((n) => !n.startsWith("aura"))
+      .map((n) => "assets/" + n),
+  );
+assets.push(...readdirSync("dist/show").map((n) => "show/" + n));
 const version = hash(
   hash(readFileSync("sw.js")) +
     assets.map((n) => hash(readFileSync("dist/" + n))).join(""),

@@ -7,7 +7,8 @@ self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
       .open(version)
-      .then((c) => c.addAll(assets.filter((n) => !optional(n)))),
+      .then((c) => c.addAll(assets.filter((n) => !optional(n))))
+      .then(() => self.skipWaiting()),
   ),
 );
 self.addEventListener("activate", (e) =>

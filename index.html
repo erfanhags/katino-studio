@@ -10,9 +10,10 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="192.png" />
     <link href="studio.css" rel="stylesheet" />
+    <link href="intake.css" rel="stylesheet" />
     <title>Katino Studio • استودیو ساخت تیزر</title>
   </head>
-  <body>
+  <body class="intake">
     <header>
       <div class="brand" dir="ltr">
         <svg
@@ -43,9 +44,12 @@
           /></svg
         >Katino
       </div>
+      <button id="manage" class="adjust">
+        <i data-icon="images"></i><span data-en="Photos">عکس‌ها</span>
+      </button>
       <div class="project">
         <button id="rename" title="ویرایش نام پروژه" data-hint="Rename project">
-          <span id="projectName" data-en="Headphone teaser">تیزر هدفون</span
+          <span id="projectName" data-en="Product film">تیزر محصول</span
           ><i data-icon="pencil"></i>
         </button>
       </div>
@@ -66,7 +70,223 @@
         </button>
       </div>
     </header>
-    <main>
+    <div id="start">
+      <section class="welcome">
+        <h1>
+          <span data-en="Multiple photos, ">چند عکس، </span
+          ><em data-en="one product film">یک تیزر تبلیغاتی</em>
+        </h1>
+        <p
+          data-en="Choose photos of your product from different angles. Katino takes care of lighting, motion and editing."
+        >
+          عکس‌های محصولت را از زاویه‌های مختلف انتخاب کن. نور، حرکت و تدوین با
+          کاتینو.
+        </p>
+      </section>
+      <div class="composer">
+        <section class="intakeForm">
+          <div class="formHead">
+            <h2>
+              <i data-icon="images"></i
+              ><span data-en="Product photos">عکس‌های محصول</span>
+            </h2>
+            <span id="counter" dir="ltr">0 / 10</span>
+          </div>
+          <label id="uploadZone" for="file" tabindex="0">
+            <svg
+              class="stack"
+              viewBox="0 0 106 86"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <defs>
+                <linearGradient id="glass" x2="0.8" y2="1">
+                  <stop stop-color="#c5a6ff" />
+                  <stop offset="1" stop-color="#5832c8" />
+                </linearGradient>
+                <linearGradient id="face" x2=".95" y2=".9">
+                  <stop stop-color="#c49dff" />
+                  <stop offset="1" stop-color="#7439ee" />
+                </linearGradient>
+              </defs>
+              <g transform="rotate(-16 49 43)">
+                <rect
+                  x="14"
+                  y="12"
+                  width="62"
+                  height="52"
+                  rx="10"
+                  fill="#5932b1"
+                  stroke="#bea0ff"
+                />
+                <path d="M22 51 35 35 43 48 52 41 68 56H22Z" fill="#dabfff" />
+              </g>
+              <g transform="rotate(10 57 45)">
+                <rect
+                  x="28"
+                  y="19"
+                  width="63"
+                  height="52"
+                  rx="10"
+                  fill="url(#face)"
+                  stroke="#d7bdff"
+                  stroke-width="1.5"
+                />
+                <path
+                  d="M35 55 48 41Q50 39 52 41L61 50 68 44Q70 42 73 45L84 56V60Q84 64 79 64H40Q35 64 35 60Z"
+                  fill="#f3edff"
+                />
+                <circle cx="69" cy="33" r="5" fill="#f2e7ff" />
+              </g>
+              <circle cx="83" cy="62" r="14" fill="#362257" stroke="#cab0ff" />
+              <path
+                d="M77 62H89M83 56V68"
+                stroke="white"
+                stroke-width="2.3"
+                stroke-linecap="round"
+              />
+            </svg>
+            <strong data-en="Select photos or drop them here"
+              >عکس‌ها را انتخاب کن یا اینجا بکش</strong
+            >
+            <small data-en="JPG, PNG, WebP · Up to 10 angles"
+              >حداکثر ۱۰ عکس با فرمت JPG، PNG یا WebP</small
+            >
+            <input
+              type="file"
+              id="file"
+              multiple
+              hidden
+              accept="image/png,image/webp,image/jpeg"
+            />
+          </label>
+          <div id="gallery"></div>
+          <div class="rowLabel" id="orderHint" hidden>
+            <span data-en="First photo is the cover. Use arrows to reorder."
+              >عکس اول نمای اصلی است. با فلش‌ها ترتیب را تغییر بده.</span
+            >
+          </div>
+          <label class="nameField"
+            ><span data-en="Product name">نام محصول</span>
+            <small data-en="(optional)">(اختیاری)</small
+            ><input
+              type="text"
+              maxlength="32"
+              id="productName"
+              dir="auto"
+              placeholder="مثلاً عطر نارنج"
+          /></label>
+          <div class="quickSelect">
+            <label
+              ><span data-en="Aspect ratio">ابعاد تصویر</span
+              ><select id="format" dir="ltr">
+                <option value="405">16:9</option>
+                <option value="1280">9:16</option>
+                <option value="720">1:1</option>
+              </select></label
+            >
+            <label
+              ><span data-en="Duration">مدت ویدیو</span
+              ><select id="seconds">
+                <option value="6" data-en="6 seconds">۶ ثانیه</option>
+                <option selected value="10" data-en="10 seconds">
+                  ۱۰ ثانیه
+                </option>
+                <option value="15" data-en="15 seconds">۱۵ ثانیه</option>
+              </select></label
+            >
+            <label
+              ><span data-en="Quality">کیفیت</span
+              ><select id="resolution" dir="ltr">
+                <option selected value="1.5">Full HD</option>
+                <option value="1">HD</option>
+                <option value=".66667">SD</option>
+              </select></label
+            >
+          </div>
+          <label class="pair matte"
+            ><span data-en="Auto-remove backgrounds">حذف خودکار پس‌زمینه</span
+            ><span class="switch"
+              ><input id="autoCut" type="checkbox" checked /><b></b></span
+          ></label>
+          <div id="warning" role="status" hidden></div>
+          <div class="goRow">
+            <button class="primary" id="make">
+              <i data-icon="sparkles"></i
+              ><span data-en="Create video">ساخت تیزر</span>
+            </button>
+            <button id="advanced" class="adjust" hidden>
+              <i data-icon="settings"></i
+              ><span data-en="Edit">ویرایش پیشرفته</span>
+            </button>
+          </div>
+          <div class="privacy">
+            <i data-icon="lock"></i
+            ><span data-en="Your photos stay on this device"
+              >عکس‌ها روی دستگاه خودت پردازش می‌شن</span
+            >
+          </div>
+        </section>
+        <section class="showcase">
+          <div class="formHead">
+            <h2>
+              <i data-icon="playSquare"></i
+              ><span id="screenLabel" data-en="Sample video">نمونه تیزر</span>
+            </h2>
+            <span class="spec" dir="ltr" id="spec"
+              >1080p &nbsp;·&nbsp; 00:10</span
+            >
+          </div>
+          <div id="example">
+            <div class="stageBox">
+              <video
+                id="sampleMovie"
+                playsinline
+                muted
+                loop
+                preload="none"
+                poster="show/poster.webp"
+                src="show/showreel.mp4"
+              ></video>
+              <button id="playDemo" title="پخش نمونه" data-hint="Play sample">
+                <i data-icon="play"></i>
+              </button>
+            </div>
+            <div class="sampleLabel">
+              <span data-en="Made with these four views"
+                >ساخته‌شده با این چهار زاویه</span
+              >
+            </div>
+            <div class="sourceViews" dir="ltr">
+              <img src="show/0.webp" alt="" /><img
+                src="show/1.webp"
+                alt=""
+              /><img src="show/2.webp" alt="" /><img src="show/3.webp" alt="" />
+            </div>
+          </div>
+          <div id="yourFilm" hidden>
+            <div class="stageBox" id="instant"></div>
+            <div class="quickPlayer" dir="ltr">
+              <button id="quickPlay" title="پخش" data-hint="Play">
+                <i data-icon="play"></i></button
+              ><input
+                id="progressBar"
+                aria-label="Seek"
+                type="range"
+                min="0"
+                max="1000"
+                value="0"
+              /><output id="timestamp"></output>
+            </div>
+            <p id="sourceNote"></p>
+          </div>
+          <div class="loader" hidden id="working">
+            <output></output><progress max="100" value="0"></progress>
+          </div>
+        </section>
+      </div>
+    </div>
+    <main hidden>
       <nav id="rail" aria-label="Studio">
         <button data-panel="scene" class="on">
           <i data-icon="box"></i><span data-en="Scene">صحنه</span>
@@ -120,15 +340,23 @@
                 </div>
               </div>
               <select hidden id="styleId" aria-label="Scene">
-                <option data-en="Amber">کهربا</option>
-                <option data-en="Smoke">مه</option>
-                <option data-en="Ripples">موج آب</option>
-                <option data-en="Dust">ذرات</option>
-                <option selected data-en="Neon wave">موج نئون</option>
-                <option data-en="Solar">غروب</option>
-                <option data-en="Arctic">قطبی</option>
-                <option data-en="Silk">ابریشم</option>
+                <option value="0" data-en="Amber">کهربا</option>
+                <option value="1" data-en="Smoke">مه</option>
+                <option value="2" data-en="Ripples">موج آب</option>
+                <option value="3" data-en="Dust">ذرات</option>
+                <option value="4" data-en="Neon wave">موج نئون</option>
+                <option value="5" data-en="Solar">غروب</option>
+                <option value="6" data-en="Arctic">قطبی</option>
+                <option value="7" data-en="Silk">ابریشم</option>
+                <option value="8" selected data-en="Studio">استودیو</option>
               </select>
+              <button
+                id="smartScene"
+                class="wide"
+                data-en="Studio · product colors"
+              >
+                استودیو · رنگ محصول
+              </button>
               <div id="looks"></div>
             </div>
             <div class="section" id="colorSection">
@@ -215,42 +443,23 @@
           </article>
           <article id="product" hidden>
             <div class="heading">
-              <h2 data-en="Product image">تصویر محصول</h2>
+              <h2 data-en="Product angles">زاویه‌های محصول</h2>
             </div>
-            <div class="section">
-              <label class="drop" id="drop" tabindex="0"
-                ><img id="thumb" src="assets/aura0.webp" alt="" /><i
-                  data-icon="image-plus"
-                ></i
-                ><strong id="filename" data-en="Choose or drop a photo"
-                  >انتخاب یا کشیدن عکس</strong
-                ><small>PNG · JPG · WebP</small
-                ><input
-                  type="file"
-                  id="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  hidden
-              /></label>
-              <button id="cut" class="wide accent">
-                <i data-icon="wand"></i
-                ><span data-en="Remove background">حذف پس‌زمینه</span>
-              </button>
-              <button class="wide" id="reset" data-en="Restore original">
-                بازگشت به عکس اصلی</button
-              ><small
-                data-en="Your photo stays on this device. A cutout works best."
-                >عکس روی دستگاه شما می‌ماند. برای نتیجه بهتر پس‌زمینه را حذف
-                کنید.</small
-              >
-            </div>
-            <div class="section">
-              <h3 data-en="Sample products">محصولات نمونه</h3>
-              <div class="samples">
-                <button id="cans">
-                  <img src="assets/aura0.webp" alt="" />AURA</button
-                ><button id="bottle"><img src="demo.png" alt="" />N°5</button>
-              </div>
-            </div>
+            <div id="angleList"></div>
+            <button id="more" class="wide accent">
+              <i data-icon="image-plus"></i
+              ><span data-en="Manage photos">مدیریت عکس‌ها</span>
+            </button>
+            <small
+              data-en="Choose an angle to preview it. Adjust the background of that photo below."
+              >یک زاویه را انتخاب کن و پس‌زمینه همان عکس را تغییر بده.</small
+            >
+            <button class="wide" id="cut" data-en="Remove background">
+              حذف پس‌زمینه
+            </button>
+            <button class="wide" id="reset" data-en="Original image">
+              عکس اصلی
+            </button>
           </article>
           <article id="copy" hidden>
             <div class="heading">
@@ -263,27 +472,19 @@
             <div class="section fields">
               <label
                 ><span data-en="Product / brand">نام محصول یا برند</span
-                ><input id="brand" dir="auto" maxlength="32" value="AURA"
+                ><input id="brand" dir="auto" maxlength="32" value=""
               /></label>
               <label
                 ><span data-en="Tagline">شعار تبلیغاتی</span
-                ><input
-                  id="line"
-                  dir="auto"
-                  maxlength="55"
-                  value="صدا را احساس کن"
+                ><input id="line" dir="auto" maxlength="55" value=""
               /></label>
               <label
                 ><span data-en="Detail shot">متن نمای نزدیک</span
-                ><input
-                  id="hook"
-                  dir="auto"
-                  maxlength="55"
-                  value="فراتر از سکوت"
+                ><input id="hook" dir="auto" maxlength="55" value=""
               /></label>
               <label
                 ><span data-en="Final shot">پایان تیزر</span
-                ><input id="cta" dir="auto" maxlength="38" value="تجربه‌اش کن"
+                ><input id="cta" dir="auto" maxlength="38" value=""
               /></label>
             </div>
             <div class="section fields">
@@ -318,11 +519,9 @@
               <label
                 ><span data-en="Camera">حرکت دوربین</span
                 ><select id="travel">
-                  <option data-en="Cinematic · 4 shots">
-                    سینمایی · چهار نما
-                  </option>
-                  <option data-en="Slow push">نزدیک‌شدن آرام</option>
-                  <option data-en="Locked shot">نمای ثابت</option>
+                  <option value="0" data-en="Cinematic">سینمایی</option>
+                  <option value="1" data-en="Slow push">نزدیک‌شدن آرام</option>
+                  <option value="2" data-en="Locked shot">نمای ثابت</option>
                 </select></label
               >
               <label class="pair"
@@ -341,10 +540,8 @@
                 ><output id="sizeOut"></output
                 ><input type="range" id="size" min="60" max="130" value="100"
               /></label>
-              <small
-                data-en="Drag AURA horizontally to orbit. Uploaded photos rotate in the image plane."
-                >برای چرخاندن هدفون، روی تصویر به چپ و راست بکشید. عکس‌های
-                آپلودی در صفحه تصویر می‌چرخند.</small
+              <small data-en="Drag horizontally to tilt the photos."
+                >برای تغییر شیب عکس‌ها، روی پیش‌نمایش به چپ و راست بکشید.</small
               >
             </div>
           </article>
@@ -383,7 +580,7 @@
                 ><span data-en="Export quality">کیفیت خروجی</span
                 ><select id="quality">
                   <option value="1">HD</option>
-                  <option value="1.5">Full HD</option>
+                  <option selected value="1.5">Full HD</option>
                   <option value=".66667">SD</option>
                 </select></label
               >
@@ -496,10 +693,11 @@
       </div>
       <div id="helpPage" hidden>
         <p
-          data-en="In Product, choose a photo and remove its background. Select a scene, then drag the light sphere and the product to direct the shot."
+          data-en="Choose 2–10 views of one product, ideally against a plain backdrop. The first is your cover shot. Choose Create video to export, or Edit to fine-tune the result."
         >
-          در بخش محصول، عکس را انتخاب و پس‌زمینه را حذف کنید. یک صحنه انتخاب
-          کنید و با کشیدن گوی نور و محصول، زاویه را تغییر بدهید.
+          از یک محصول ۲ تا ۱۰ عکس با نور یکنواخت و ترجیحاً پس‌زمینه ساده انتخاب
+          کن. عکس اول نمای اصلی تیزر است. برای خروجی مستقیم، «ساخت تیزر» و برای
+          تغییر صحنه و موسیقی، «ویرایش پیشرفته» را بزن.
         </p>
         <p
           data-en="Use the timeline or press Space to preview. Change quality in Settings. Export to review and save a video."
@@ -540,7 +738,10 @@
       </form>
       <div id="outputPage" hidden>
         <video id="result" playsinline controls></video
-        ><a id="save" class="wide primary"></a>
+        ><a id="save" class="wide primary"></a
+        ><button id="editAgain" class="wide" data-en="Edit video">
+          ویرایش تیزر
+        </button>
       </div>
     </dialog>
     <script src="ort.wasm.min.js"></script>

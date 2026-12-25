@@ -1,6 +1,9 @@
 let net;
 export async function removeBackground(pic) {
   ort.env.wasm.numThreads = 1;
+  // Keep the tab responsive while processing a batch of camera photos.
+  ort.env.wasm.proxy =
+    typeof Worker !== "undefined" && location.protocol !== "capacitor:";
   ort.env.wasm.wasmPaths = new URL("./", location.href).href;
   net ??= await ort.InferenceSession.create("u2netp.onnx", {
     executionProviders: ["wasm"],
@@ -28,6 +31,7 @@ export async function removeBackground(pic) {
     low = Math.min(low, x);
     high = Math.max(high, x);
   }
+  if (!(high - low > 0.02)) throw Error("No clear foreground");
   let l = 320,
     r = 0,
     b = 0,

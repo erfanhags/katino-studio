@@ -1,9 +1,19 @@
-# Katino Studio 3
+# Katino Studio
 
-از پنل محصول عکس خود را وارد کن و پس‌زمینه را حذف کن. در پنل صحنه، رنگ محیط را انتخاب کن و گوی نور را بکش. برای تغییر زاویه هدفون، روی تصویر به چپ و راست بکش. با فاصله پخش را شروع یا متوقف کن. برای ذخیره، روی خروجی ویدیو بزن و در پنجره بازبینی، فایل را دانلود کن. ویرایش‌ها فقط در همین تب می‌مانند.
+از یک محصول ۲ تا ۱۰ عکس با نور مشابه بگیر. بهترین نما را اول بگذار و ترتیب عکس‌ها را با فلش‌های زیرشان عوض کن. نام محصول اختیاری است. ابعاد، مدت و کیفیت را انتخاب کن و «ساخت تیزر» را بزن. بعد از پخش نتیجه، «دانلود ویدیو» فایل را ذخیره می‌کند.
 
-## Interactive studio
-The AURA demo uses 25 rendered views of a custom 3D headphone model. Drag horizontally or use the rotation scale to change views. User photos rotate in the image plane. The four new environments use procedural lighting, a motion timeline and composited product shots. Use the scene arrows to reach the original four styles. For slow devices select Economy preview and HD export. The preview pauses on a higher-resolution still. Settings undo and redo are limited to the current product. Selecting a different product resets its text.
+برای تغییر نور صحنه، متن فارسی یا انگلیسی و افزودن موسیقی به «ویرایش پیشرفته» برو. اگر بخشی از محصول اشتباهی حذف شد، در پنل محصول عکس مورد نظر را انتخاب کن و «عکس اصلی» را بزن. برای حذف آسان‌تر پس‌زمینه، از زمینهٔ ساده و رنگ متضاد با محصول استفاده کن.
+
+پردازش ویدیو و عکس روی دستگاه انجام می‌شود. در تب فعلی بمان و پیش از بستن آن خروجی را دانلود کن. برای دستگاه‌های ضعیف پیش‌نمایش اقتصادی و خروجی HD مناسب‌تر است. نمونهٔ نوشیدنی فقط برای نمایش است و وارد پروژهٔ کاربر نمی‌شود.
+
+## Multi-angle product films
+
+Select up to ten JPG, PNG or WebP photos of the same product. The first shot returns at the end. Every other angle appears in the selected order. A single upload also works. The studio animates and lights the supplied views, without synthesizing additional viewpoints or recovering hidden surfaces. Use similar exposure and focal lengths for consistent cuts.
+
+- Choose landscape, portrait or square, then 6, 10 or 15 seconds. Full HD is the default. Review the final encoded file before downloading.
+- Background removal runs locally on opaque images. Transparent assets keep their own masks. To retain a photo’s background, turn off automatic removal or restore the individual original in Edit → Product.
+- Adjust the product color palette, drag the lighting control, add captions and upload your own audio in Edit. The scene arrows switch between sets. Dragging the image tilts the photo in its plane.
+- The [sample](show/showreel.mp4) was made in the browser with four original beverage renders. The files in `show/` are separate from the user’s project. No photo upload service, Ollama or paid API is needed.
 
 ## Web and PWA
 Node 22 or 24. Run `npm ci --ignore-scripts` then `npm start`. Visit http://127.0.0.1:8766. No Python or Ollama needed. For static hosting run `npm run build` and serve the contents of dist via HTTPS with correct .wasm and .mjs MIME types. Install from the browser menu. The service worker caches the app and U²-Net after first load. The optional writer separately downloads Qwen2.5-0.5B-Instruct int8 for the opening slogan from Hugging Face on first use. Check generated copy. Use templates on low-memory devices. Model downloads may fail on restricted networks.
@@ -17,4 +27,4 @@ Run `npm run android` after installing dependencies. Open android/ in Android St
 Use a dedicated Supabase project. Run accounts.sql once, enable email login and set the confirmation URL. Set SUPABASE_URL and SUPABASE_ANON_KEY (public client key only) before building. Never bundle a service key. Promote a confirmed account by UUID in SQL editor with `update public.katino_members set manager=true where id='YOUR-UUID';`. Managers can grant 30 days or revoke access. No automatic billing or paid export enforcement. Without configuration the editor runs as guest.
 
 ## Checks and credits
-smoke_test.py is an optional Linux Playwright test with Chromium and a local running site. Run it with python smoke_test.py while npm start is serving the app, or set KATINO_URL. It exercises offline reload, scene selection, image segmentation, two aspect ratios, audio and downloads. Demo image from [Unsplash](https://images.unsplash.com/photo-1541643600914-78b084683601?w=1600&q=90), unofficial demo only. [U²-Net](https://github.com/xuebinqin/U-2-Net) weights via [rembg](https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx). [Qwen ONNX](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct).
+smoke_test.py is an optional Linux Playwright test with Chromium and a local running site. Run it with python smoke_test.py while npm start is serving the app, or set KATINO_URL. It exercises offline reload, multi-file upload, reordering and removal, segmentation, both editors, undo, mobile layout, audio and downloads. Segmentation fixture from [Unsplash](https://images.unsplash.com/photo-1541643600914-78b084683601?w=1600&q=90), unofficial demo only. [U²-Net](https://github.com/xuebinqin/U-2-Net) weights via [rembg](https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx). [Qwen ONNX](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct).

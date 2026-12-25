@@ -1,5 +1,7 @@
 import {
   createElement,
+  Lock,
+  Clapperboard,
   Download,
   ChevronDown,
   ChevronLeft,
@@ -38,6 +40,8 @@ import {
 } from "lucide";
 import { environment, themes, hue, glow } from "./worlds.js";
 const icons = {
+  lock: Lock,
+  playSquare: Clapperboard,
   download: Download,
   "chevron-down": ChevronDown,
   "chevron-left": ChevronLeft,
@@ -300,17 +304,17 @@ export function setupUI(api) {
   }
   $("undo").onclick = () => move(-1);
   $("redo").onclick = () => move(1);
-  function newMedia(name, cans = false) {
+  function newMedia(name) {
     $("projectName").textContent = name.replace(/\.(jpe?g|webp|png)$/i, "");
-    if (!cans) $("projectName").removeAttribute("data-en");
-    else $("projectName").dataset.en = "Headphone teaser";
+    $("projectName").removeAttribute("data-en");
     stored = [];
     pointer = -1;
     queueMicrotask(history);
   }
   function pick(i) {
     style.selectedIndex = i;
-    $("customColor").value = i < 4 ? legacyColors[i] : themes[i - 4];
+    $("customColor").value =
+      i === 8 ? api.color() : i < 4 ? legacyColors[i] : themes[i - 4];
     if (i < 4) {
       $("travel").selectedIndex = 0;
       jump(0.62);
@@ -379,12 +383,13 @@ export function setupUI(api) {
     };
     $("colors").append(btn);
   });
+  $("smartScene").onclick = () => pick(8);
   $("resetScene").onclick = () => {
     page = 1;
     $("lit").checked = $("dust").checked = $("warm").checked = true;
     $("az").value = 45;
     $("power").value = 75;
-    pick(4);
+    pick(8);
   };
   function update() {
     const color = $("customColor").value;
@@ -396,8 +401,9 @@ export function setupUI(api) {
       .classList.toggle("on", !swatches.includes(color));
     $("turn").value = $("spin").value;
     $("dialValue").textContent = $("spin").value + "°";
-    $("grade").hidden = style.selectedIndex !== 0;
-    $("travel").disabled = style.selectedIndex < 4;
+    $("smartScene").classList.toggle("accent", style.selectedIndex === 8);
+    $("grade").hidden = style.selectedIndex !== 0 || !api.single();
+    $("travel").disabled = style.selectedIndex < 4 && api.single();
     $("lightbox").classList.toggle("off", !$("lit").checked);
     for (const id of ["az", "power", "spin", "size"]) {
       const el = $(id);
@@ -556,6 +562,7 @@ export function setupUI(api) {
     pick(style.selectedIndex);
   };
   document.addEventListener("input", (e) => {
+    if (e.target.closest("#start")) return;
     if (e.target.id === "turn") $("spin").value = e.target.value;
     if (e.target.id === "seek" || e.target.type === "file") return;
     if (e.target.id === "duration") {
@@ -569,7 +576,18 @@ export function setupUI(api) {
           : style.selectedIndex < 4
             ? { brand: 0.92, line: 0.67, cta: 0.92, hook: 0.11 }
             : { brand: 0.16, line: 0.16, hook: 0.61, cta: 0.87 };
-      jump(shots[e.target.id]);
+      const cuts = getCuts();
+      const i =
+        e.target.id === "cta"
+          ? cuts.length - 2
+          : e.target.id === "hook"
+            ? 1
+            : 0;
+      jump(
+        style.selectedIndex < 4 && api.single()
+          ? shots[e.target.id]
+          : (cuts[i] + cuts[i + 1]) / 2,
+      );
     }
     update();
     timeline();
@@ -622,20 +640,6 @@ export function setupUI(api) {
         }
       }),
   );
-  const drop = $("drop");
-  drop.ondragover = (e) => {
-    e.preventDefault();
-    drop.classList.add("over");
-  };
-  drop.ondragleave = () => drop.classList.remove("over");
-  drop.ondrop = (e) => {
-    e.preventDefault();
-    drop.classList.remove("over");
-    if (e.dataTransfer.files[0]?.type.startsWith("image/")) {
-      $("file").files = e.dataTransfer.files;
-      $("file").dispatchEvent(new Event("change"));
-    }
-  };
   $("full").onclick = async () => {
     if (document.fullscreenElement) {
       await document.exitFullscreen();
@@ -659,6 +663,7 @@ export function setupUI(api) {
   document.addEventListener("keydown", (e) => {
     if (
       mod.open ||
+      document.querySelector("main").hidden ||
       document.querySelector("main").inert ||
       /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)
     )
@@ -667,7 +672,7 @@ export function setupUI(api) {
       $("desk").classList.remove("big");
       $("full").replaceChildren(icon("expand"));
     }
-    if (e.code === "Space") {
+    if (e.code === "Space" && !document.querySelector("main").hidden) {
       e.preventDefault();
       $("play").click();
     }
@@ -679,5 +684,5 @@ export function setupUI(api) {
   new ResizeObserver(timeline).observe($("strip"));
   panel(selected);
   history();
-  return { refresh, position, timeline, dialog, newMedia, music };
+  return { refresh, position, timeline, dialog, newMedia, music, history };
 }

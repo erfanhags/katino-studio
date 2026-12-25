@@ -1,9 +1,10 @@
-import { worldShot } from "./worlds.js";
+import { createIntake } from "./intake.js";
+import { commercial, plan, shotNumber } from "./commercial.js";
 import { setupUI, icon } from "./ui.js";
 import "./accounts.js";
 import { atelier } from "./atelier.js";
 import { exportFilm } from "./encoder.js";
-import { removeBackground, generate } from "./ai.js";
+import { generate } from "./ai.js";
 import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
@@ -18,7 +19,6 @@ const $ = (id) => document.getElementById(id),
   play = $("play"),
   save = $("save");
 let en = false,
-  img = null,
   t = 0.164,
   playing = false,
   busy = false,
@@ -34,46 +34,9 @@ function notify(s) {
   clearTimeout(hideToast);
   hideToast = setTimeout(() => $("toast").classList.remove("show"), 3600);
 }
-function info() {
-  notify(say("عکس روی همین دستگاه می‌ماند", "Your image stays on this device"));
-}
-const views = new Map();
-function load(src, ready) {
-  const pic = new Image();
-  pic.onload = () => {
-    dirty = true;
-    ready?.();
-  };
-  pic.src = src;
-  return pic;
-}
-let demo = true,
-  uploaded = false,
-  quiet = false,
-  ready = false;
-const first = load("assets/aura0.webp", () => {
-  ready = true;
-  ui.timeline();
-});
-views.set(0, first);
-function frame(n) {
-  n = Math.min(24, Math.max(-24, Math.round(n / 2) * 2));
-  if (!views.has(n)) {
-    views.set(
-      n,
-      load("assets/aura" + n + ".webp", () => ui.timeline()),
-    );
-    if (views.size > 9) {
-      const drop = [...views.keys()].find(
-        (id) => id !== 0 && !angles().some((a) => clamp(a, -24, 24) === id),
-      );
-      if (drop) views.delete(drop);
-    }
-  }
-  const v = views.get(n);
-  return v.naturalWidth ? v : first;
-}
-img = first;
+let quiet = false,
+  ready = false,
+  intake;
 document.fonts.ready.then(() => {
   dirty = true;
   ui.timeline();
@@ -86,56 +49,11 @@ $("lang").onclick = () => {
   document.documentElement.dir = en ? "ltr" : "rtl";
   document.documentElement.lang = en ? "en" : "fa";
   document.querySelectorAll("[data-en]").forEach((x) => {
-    if (x.id != "filename" || !uploaded)
-      x.textContent = en ? x.dataset.en : x.dataset.fa;
+    x.textContent = en ? x.dataset.en : x.dataset.fa;
   });
   $("locale").textContent = en ? "فارسی" : "EN";
-  for (let [id, a, b] of [
-    ["hook", "فراتر از سکوت", "Beyond silence"],
-    ["line", "صدا را احساس کن", "Feel the sound"],
-    ["cta", "تجربه‌اش کن", "Discover AURA"],
-    ["hook", "ردی از یاس", "A trace of jasmine"],
-    ["line", "ادو پرفیوم", "Eau de parfum"],
-    ["cta", "کشف رایحه", "Shop now"],
-  ])
-    if ($(id).value === (en ? a : b)) $(id).value = en ? b : a;
   dirty = true;
   ui.refresh();
-};
-$("file").onchange = async (e) => {
-  const f = e.target.files[0];
-  if (!f) return;
-  const url = URL.createObjectURL(f),
-    pic = new Image();
-  try {
-    pic.src = url;
-    await pic.decode();
-    run(false);
-    original = img = pic;
-    demo = false;
-    uploaded = true;
-    ready = true;
-    $("thumb").src = pic.src;
-    await $("thumb").decode();
-    ui.newMedia(f.name);
-    isolated = f.type === "image/png";
-    $("spin").value = 0;
-    $("size").value = 100;
-    $("brand").value = "";
-    $("hook").value = "";
-    $("line").value = "";
-    $("cta").value = "";
-    $("filename").textContent = f.name;
-    t = $("styleId").selectedIndex >= 4 ? 0.16 : 0.62;
-    dirty = true;
-    ui.refresh();
-    info();
-  } catch {
-    notify(say("تصویر باز نشد", "Invalid image"));
-  } finally {
-    URL.revokeObjectURL(url);
-    e.target.value = "";
-  }
 };
 const clamp = (x, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x)),
   ease = (x) => 1 - (1 - clamp(x)) ** 3;
@@ -165,9 +83,18 @@ function draw() {
   if (ready) paint(g, h, t);
   seek.value = t * 1000;
   ui.position(t);
+  $("timestamp").textContent = $("time").textContent;
+  $("progressBar").value = t * 1000;
+  $("progressBar").style.setProperty("--progress", t * 100 + "%");
+  if (busy)
+    intake.progress(
+      say("ساخت تیزر ", "Rendering ") + Math.round(t * 100) + "%",
+      100 * t,
+    );
 }
 function run(v) {
-  playing = v;
+  playing = ready && v;
+  $("quickPlay").replaceChildren(icon(playing ? "pause" : "play"));
   last = performance.now();
   dirty = true;
   play.replaceChildren(icon(v ? "pause" : "play"));
@@ -224,6 +151,7 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 function lock(v) {
+  intake.freeze(v);
   busy = v;
   for (let id of ["formBox", "play", "seek", "lang", "render"])
     $(id).disabled = v;
@@ -274,24 +202,6 @@ function publish(blob, ext) {
 $("render").onclick = async () => {
   if (busy || !ready || $("formBox").disabled) return;
   run(false);
-  if (demo) {
-    lock(true);
-    try {
-      await Promise.all(
-        angles().map((n) => {
-          frame(n);
-          return views.get(clamp(n, -24, 24)).decode();
-        }),
-      );
-    } catch {
-      notify(
-        say("تصویر نمونه کامل بارگیری نشد", "Could not load sample images"),
-      );
-      return;
-    } finally {
-      lock(false);
-    }
-  }
   if (
     window.VideoEncoder &&
     window.VideoFrame &&
@@ -389,8 +299,7 @@ $("render").onclick = async () => {
   }
 };
 
-let original = first,
-  isolated = true,
+let isolated = true,
   ctx,
   track,
   source,
@@ -407,70 +316,12 @@ function previewSound() {
   monitor.connect(ctx.destination);
   monitor.start(0, (t * seconds()) % track.duration);
 }
-function setDemo(headphones) {
-  demo = headphones;
-  uploaded = false;
-  run(false);
-  const item = headphones
-    ? first
-    : load("demo.png", () => {
-        ready = true;
-        ui.timeline();
-      });
-  original = headphones ? first : load("demo.jpg");
-  img = item;
-  ready = !!item.naturalWidth;
-  isolated = true;
-  $("thumb").src = item.src;
-  $("filename").textContent = en
-    ? $("filename").dataset.en
-    : $("filename").dataset.fa;
-  const lines = headphones
-    ? [
-        "AURA",
-        say("صدا را احساس کن", "Feel the sound"),
-        say("فراتر از سکوت", "Beyond silence"),
-        say("تجربه‌اش کن", "Discover AURA"),
-      ]
-    : [
-        "N°5",
-        say("ادو پرفیوم", "Eau de parfum"),
-        say("ردی از یاس", "A trace of jasmine"),
-        say("کشف رایحه", "Shop now"),
-      ];
-  ["brand", "line", "hook", "cta"].forEach((id, i) => ($(id).value = lines[i]));
-  $("showText").checked = true;
-  $("spin").value = 0;
-  $("size").value = 100;
-  ui.newMedia(
-    headphones
-      ? say("تیزر هدفون", "Headphone teaser")
-      : say("تیزر عطر", "Perfume teaser"),
-    headphones,
-  );
-  t = 0.16;
-  ui.refresh();
-  dirty = true;
-}
-$("cans").onclick = () => setDemo(true);
-$("bottle").onclick = () => setDemo(false);
 const note = (s) => {
   $("modelStatus").textContent = s;
   notify(s === "✓" ? say("انجام شد", "Done") : s);
 };
-$("reset").onclick = () => {
-  img = original;
-  isolated = demo;
-  t = 0.16;
-  ready = !!original.naturalWidth;
-  if (!ready)
-    original.decode().then(() => {
-      ready = dirty = true;
-      ui.timeline();
-    });
-  ui.timeline();
-};
 async function task(fn) {
+  $("manage").disabled = true;
   $("formBox").disabled = true;
   $("render").disabled = true;
   run(false);
@@ -488,6 +339,7 @@ async function task(fn) {
       ),
     );
   } finally {
+    $("manage").disabled = false;
     $("formBox").disabled = false;
     $("render").disabled = false;
     dirty = true;
@@ -495,20 +347,6 @@ async function task(fn) {
     $("lang").disabled = false;
   }
 }
-$("cut").onclick = () =>
-  task(async () => {
-    if (demo) {
-      img = first;
-      return say(
-        "هدفون بدون پس‌زمینه است",
-        "The headphones already have a transparent background",
-      );
-    }
-    img = await removeBackground(original);
-    isolated = true;
-    t = $("styleId").selectedIndex >= 4 ? 0.16 : 0.62;
-    dirty = true;
-  });
 $("scriptBtn").onclick = () =>
   task(async () => {
     const product = [$("brand").value, $("line").value].join(" ").trim();
@@ -545,6 +383,7 @@ $("mute").onclick = () => {
 $("music").onchange = async (e) => {
   const file = e.target.files[0];
   if (!file) return;
+  $("manage").disabled = true;
   $("formBox").disabled = true;
   $("render").disabled = true;
   run(false);
@@ -569,6 +408,7 @@ $("music").onchange = async (e) => {
     $("mute").onclick();
     note(say("صدا باز نشد", "Audio decoding failed"));
   } finally {
+    $("manage").disabled = false;
     $("formBox").disabled = false;
     $("render").disabled = false;
     dirty = true;
@@ -601,8 +441,12 @@ function snap(f) {
   return best;
 }
 function cutList() {
+  const count = intake?.rows.length || 0;
+  if (count !== 1 || $("styleId").selectedIndex >= 4)
+    return plan(count, seconds(), snap);
+
   const i = $("styleId").selectedIndex;
-  if (i >= 4 && $("travel").selectedIndex !== 0) return [0, 1];
+
   return [
     0,
     ...(
@@ -616,46 +460,46 @@ function cutList() {
     1,
   ];
 }
-function angles() {
-  const a = +$("spin").value;
-  return [a, a + 14, a - 18, a + 6];
-}
 function paint(g, h, t, mini = false) {
   const style = $("styleId").selectedIndex,
     spin = +$("spin").value,
     scale = +$("size").value / 100;
   const cuts = cutList(),
-    idx = cuts.slice(1, -1).filter((x) => t >= x).length;
-  const pic = demo ? frame(angles()[style >= 4 ? idx : 0]) : img;
+    idx = shotNumber(cuts, t);
+  if (!intake?.rows.length) return;
+  const row = intake.rows[idx % intake.rows.length];
+  const { pic } = row;
+  isolated = row.isolated;
   if (!pic?.width || pic.complete === false) return;
   const labels = {};
   for (const id of ["hook", "brand", "line", "cta"])
     labels[id] = $("showText").checked ? $(id).value : "";
   const power = $("lit").checked ? +$("power").value : 0;
   const az = +$("az").value;
-  if (style >= 4) {
-    worldShot(g, h, {
+  if (style >= 4 || intake.rows.length > 1) {
+    commercial(g, h, {
       mini,
       t,
       cuts,
       pic,
       labels,
       color: $("customColor").value,
-      scene: style - 4,
+      style,
       power,
       az,
       size: scale,
       travel: $("travel").selectedIndex,
       angle: spin,
       particles: $("dust").checked,
-      demo,
+      isolated,
+      soft: row.soft,
     });
     return;
   }
   g.save();
-  if ((!demo && spin) || scale !== 1) {
+  if (spin || scale !== 1) {
     g.translate(360, h / 2);
-    if (!demo) g.rotate((spin * Math.PI) / 180);
+    g.rotate((spin * Math.PI) / 180);
     g.scale(scale, scale);
     g.translate(-360, -h / 2);
   }
@@ -808,6 +652,33 @@ const ui = setupUI({
     if (track) ui.music(track, $("trackName").textContent);
   },
   say,
-  isDemo: () => demo,
+  single: () => intake?.rows.length === 1,
+  color: () => intake?.rows[0]?.color || "#9355ff",
+});
+intake = createIntake({
+  ui,
+  say,
+  cuts: cutList,
+  busy: () => busy,
+  notify,
+  pause: () => run(false),
+  jump(p) {
+    run(false);
+    t = p;
+    dirty = true;
+  },
+  render: () => $("render").onclick(),
+  setReady(value) {
+    ready = value;
+    dirty = true;
+  },
+  clear() {
+    $("productName").value = "";
+    for (const id of ["brand", "line", "cta", "hook"]) $(id).value = "";
+    $("mute").click();
+    $("styleId").selectedIndex = 8;
+    $("spin").value = 0;
+    $("size").value = 100;
+  },
 });
 ui.refresh();
