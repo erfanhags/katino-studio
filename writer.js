@@ -10,7 +10,7 @@ self.onmessage = async ({ data: { product, en } }) => {
       "onnx-community/Qwen2.5-0.5B-Instruct",
       {
         device: "wasm",
-        dtype: "q4",
+        dtype: "int8",
         progress_callback: (x) => {
           if (x.progress)
             postMessage({
@@ -20,28 +20,30 @@ self.onmessage = async ({ data: { product, en } }) => {
       },
     );
     postMessage({ progress: en ? "Writing…" : "در حال نوشتن…" });
-    const prompt =
-      "Write exactly three short product ad captions in " +
-      (en ? "English" : "Persian (فارسی)") +
-      " for " +
-      product +
-      ". One per line: hook, feature, call to action. No headings or numbers. Do not invent claims.";
+    const prompt = en
+      ? "Write one elegant English slogan of up to five words for this product. Return only the slogan. Product: " +
+        product
+      : "برای این محصول فقط یک شعار کوتاه فارسی حداکثر پنج کلمه بنویس. توضیح اضافه نده. محصول " +
+        product;
     const [out] = await write([{ role: "user", content: prompt }], {
-      max_new_tokens: 100,
+      max_new_tokens: 32,
       do_sample: false,
     });
-    const lines = out.generated_text
+    const hook = out.generated_text
       .at(-1)
-      .content.split(/\n+/)
-      .map((s) =>
-        s
-          .trim()
-          .replace(/^[\d.* -]+/, "")
-          .slice(0, 55),
-      )
-      .filter(Boolean);
-    if (lines.length < 3) throw Error("Invalid response");
-    postMessage({ lines: lines.slice(0, 3) });
+      .content.trim()
+      .split(/[\n.!؟]/)[0]
+      .replace(/[«»"*]/g, "")
+      .trim()
+      .slice(0, 55);
+    if (!hook || (!en && !/[آ-ی]/.test(hook))) throw Error("Invalid response");
+    if (hook.split(/\s+/).length > 6) {
+      postMessage({ error: "Review needed" });
+      return;
+    }
+    postMessage({
+      lines: [hook, product.slice(0, 55), en ? "Discover more" : "بیشتر ببین"],
+    });
   } catch (e) {
     postMessage({ error: e.message });
   }

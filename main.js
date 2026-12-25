@@ -303,8 +303,8 @@ async function task(fn) {
   $("lang").disabled = true;
   note(say("پردازش روی دستگاه…", "Processing on device…"));
   try {
-    await fn();
-    note("✓");
+    const message = await fn();
+    note(message || "✓");
   } catch (e) {
     console.error(e);
     note(
@@ -330,12 +330,25 @@ $("scriptBtn").onclick = () =>
     const product = [$("brand").value, $("line").value].join(" ").trim();
     if (!product)
       return alert(say("نام محصول را بنویس", "Enter a product name"));
-    const lines = $("model").selectedIndex
-      ? await generate(product, en, note)
-      : en
-        ? ["Take a closer look", product, "Explore the collection"]
-        : ["از نزدیک ببین", product, "مشاهده مجموعه"];
+    let fallback = false;
+    let lines = en
+      ? ["Take a closer look", product, "Explore the collection"]
+      : ["از نزدیک ببین", product, "مشاهده مجموعه"];
+    if ($("model").selectedIndex) {
+      try {
+        lines = await generate(product, en, note);
+      } catch {
+        fallback = true;
+      }
+    }
+    if ($("line").value.trim()) lines[1] = $("line").value;
+    dirty = true;
     ["hook", "line", "cta"].forEach((id, i) => ($(id).value = lines[i]));
+    if (fallback)
+      return say(
+        "خروجی مدل آماده نشد. قالب آماده اعمال شد.",
+        "AI unavailable. Applied template.",
+      );
   });
 $("mute").onclick = () => {
   track = null;
