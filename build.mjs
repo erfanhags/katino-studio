@@ -1,6 +1,7 @@
 import { build } from "esbuild";
 import {
   mkdirSync,
+  cpSync,
   copyFileSync,
   readFileSync,
   writeFileSync,
@@ -17,6 +18,7 @@ if (
   throw Error("Invalid U2Net weights");
 const files = [
   "index.html",
+  "studio.css",
   "demo.jpg",
   "demo.png",
   "writer.js",
@@ -57,9 +59,36 @@ await build({
     SUPA_PUBLIC: JSON.stringify(process.env.SUPABASE_ANON_KEY || ""),
   },
 });
-const assets = readdirSync("dist").filter((n) => n !== "sw.js");
+cpSync("assets", "dist/assets", { recursive: true });
+for (const [family, part, name] of [
+  ["vazirmatn", "arabic", "vazir"],
+  ["manrope", "latin", "manrope"],
+])
+  copyFileSync(
+    "node_modules/@fontsource-variable/" +
+      family +
+      "/files/" +
+      family +
+      "-" +
+      part +
+      "-wght-normal.woff2",
+    "dist/assets/" + name + ".woff2",
+  );
+for (const name of [
+  "lucide",
+  "@fontsource-variable/manrope",
+  "@fontsource-variable/vazirmatn",
+])
+  copyFileSync(
+    "node_modules/" + name + "/LICENSE",
+    "dist/assets/" + name.split("/").pop() + "-license.txt",
+  );
+const assets = readdirSync("dist")
+  .filter((n) => n !== "sw.js" && n !== "assets")
+  .concat(readdirSync("dist/assets").map((n) => "assets/" + n));
 const version = hash(
-  assets.map((n) => hash(readFileSync("dist/" + n))).join(""),
+  hash(readFileSync("sw.js")) +
+    assets.map((n) => hash(readFileSync("dist/" + n))).join(""),
 ).slice(0, 14);
 writeFileSync(
   "dist/sw.js",

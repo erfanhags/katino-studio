@@ -1,5 +1,14 @@
+// The large caption engine is cached only after someone chooses it.
+const optional = (name) =>
+  name.includes(".jsep.") ||
+  name === "transformers.min.js" ||
+  name === "writer.js";
 self.addEventListener("install", (e) =>
-  e.waitUntil(caches.open(version).then((c) => c.addAll(assets))),
+  e.waitUntil(
+    caches
+      .open(version)
+      .then((c) => c.addAll(assets.filter((n) => !optional(n)))),
+  ),
 );
 self.addEventListener("activate", (e) =>
   e.waitUntil(
@@ -14,11 +23,18 @@ self.addEventListener("activate", (e) =>
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin || e.request.method !== "GET") return;
-  const name = url.pathname.split("/").pop() || "index.html";
+  const name =
+    url.pathname.slice(new URL(self.registration.scope).pathname.length) ||
+    "index.html";
   if (assets.includes(name))
     e.respondWith(
-      caches
-        .open(version)
-        .then(async (c) => (await c.match(name)) || fetch(e.request)),
+      caches.open(version).then(async (cache) => {
+        const hit = await cache.match(name);
+        if (hit) return hit;
+        const response = await fetch(e.request);
+        if (response.ok && optional(name))
+          await cache.put(name, response.clone()).catch(() => {});
+        return response;
+      }),
     );
 });

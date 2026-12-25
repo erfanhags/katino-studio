@@ -1,329 +1,549 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  /><title>Katino Studio</title>
-  <link rel="manifest" href="manifest.webmanifest" /><meta
-    name="theme-color"
-    content="#111214"
-  /><link rel="icon" href="192.png" /><style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: auto;
-      background: #111214;
-      color: #fafafa;
-      font:
-        15px Tahoma,
-        Arial,
-        sans-serif;
-      max-width: 1060px;
-      padding: 0 5%;
-    }
-    header,
-    footer,
-    .row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-    header {
-      height: 74px;
-      border-bottom: 1px solid #333;
-    }
-    b {
-      font: 900 23px Arial;
-      letter-spacing: -1px;
-    }
-    i {
-      color: #c3fd70;
-    }
-    main {
-      display: grid;
-      grid-template-columns: 1fr 1.15fr;
-      gap: 6%;
-      margin: 30px auto;
-    }
-    fieldset {
-      border: none;
-      padding: 0;
-      margin: 0;
-      min-width: 0;
-    }
-    label {
-      display: block;
-      color: #bbb;
-      margin-bottom: 16px;
-      flex: 1;
-    }
-    input,
-    select,
-    button,
-    a,
-    .upload {
-      font: inherit;
-      border: 1px solid #38393d;
-      color: white;
-      background: #202124;
-      border-radius: 11px;
-      padding: 12px;
-      cursor: pointer;
-    }
-    input,
-    select {
-      width: 100%;
-      margin-top: 7px;
-      cursor: auto;
-    }
-    button:hover,
-    .upload:hover {
-      border-color: #c3fd70;
-    }
-    .upload {
-      text-align: center;
-      border: 1px dashed #737976;
-      padding: 22px;
-      color: #c3fd70;
-      overflow-wrap: anywhere;
-    }
-    #render,
-    a {
-      background: #c3fd70;
-      color: #17220c;
-      font-weight: bold;
-      width: 100%;
-      text-align: center;
-      text-decoration: none;
-      padding: 15px;
-    }
-    a {
-      display: block;
-      margin-top: 8px;
-    }
-    [hidden] {
-      display: none;
-    }
-    section {
-      background: radial-gradient(#303237, #1b1c20);
-      border-radius: 20px;
-      padding: 22px;
-      display: grid;
-      align-content: center;
-      gap: 18px;
-    }
-    canvas {
-      width: 100%;
-      max-height: 62vh;
-      object-fit: contain;
-    }
-    footer {
-      direction: ltr;
-      font: 13px monospace;
-    }
-    input[type="range"] {
-      accent-color: #c3fd70;
-      padding: 0;
-      margin: 0;
-      min-width: 40px;
-    }
-    small {
-      display: block;
-      color: #aaa;
-      text-align: center;
-      margin: 12px auto;
-      line-height: 1.7;
-    }
-    h2 {
-      margin-top: 4px;
-    }
-    @media (max-width: 680px) {
-      main {
-        grid-template-columns: 1fr;
-        gap: 20px;
-      }
-      section {
-        grid-row: 1;
-      }
-      canvas {
-        max-height: 38vh;
-      }
-    }
-    section {
-      position: sticky;
-      top: 15px;
-      align-self: start;
-    }
-    button {
-      font-size: 13px;
-    }
-    #modelStatus {
-      color: #c3fd70;
-    }
-    @media (max-width: 680px) {
-      section {
-        position: static;
-      }
-    }
-    canvas {
-      height: min(60vh, 620px);
-    }
-    @media (max-width: 680px) {
-      canvas {
-        height: 36vh;
-      }
-    }
-  </style>
-  <header dir="ltr">
-    <b
-      ><i>◢</i> Katino<span style="font-weight: 300; color: #aaa">
-        Studio</span
-      ></b
-    ><button id="lang">English</button>
-  </header>
-  <details id="account" hidden>
-    <summary data-en="Account and plan">حساب و اشتراک</summary>
-    <div id="credentials">
-      <input
-        id="email"
-        placeholder="Email"
-        type="email"
-        autocomplete="email"
-      /><input id="password" placeholder="Password" type="password" /><button
-        id="login"
-        data-en="Sign in"
-      >
-        ورود</button
-      ><button id="join" data-en="Sign up">ثبت نام</button>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#101016" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="192.png" />
+    <link href="studio.css" rel="stylesheet" />
+    <title>Katino Studio • استودیو ساخت تیزر</title>
+  </head>
+  <body>
+    <header>
+      <div class="brand" dir="ltr">
+        <svg
+          viewBox="0 0 42 42"
+          width="36"
+          height="36"
+          fill="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="a" x2=".95" y2="1">
+              <stop stop-color="#dec8ff" />
+              <stop offset=".46" stop-color="#9955ff" />
+              <stop offset="1" stop-color="#6941ff" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M5 8Q5 3 10 5L35 18Q41 21 35 24L10 37Q5 39 5 34Z"
+            stroke="url(#a)"
+            stroke-width="5"
+          />
+          <path
+            d="M26 5 10 21l16 16"
+            stroke="#bc96ff"
+            stroke-width="5.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >Katino
+      </div>
+      <div class="project">
+        <button id="rename" title="ویرایش نام پروژه" data-hint="Rename project">
+          <span id="projectName" data-en="Headphone teaser">تیزر هدفون</span
+          ><i data-icon="pencil"></i>
+        </button>
+      </div>
+      <div class="actions">
+        <button id="render" class="primary">
+          <i data-icon="download"></i
+          ><span id="exportLabel" data-en="Export video">خروجی ویدیو</span>
+        </button>
+        <span class="divider"></span
+        ><button id="lang">
+          <i data-icon="globe"></i><span id="locale">EN</span>
+        </button>
+        <button id="help" title="راهنما" data-hint="Help">
+          <i data-icon="circle-help"></i>
+        </button>
+        <button id="account" hidden title="حساب و اشتراک" data-hint="Account">
+          <i data-icon="user"></i>
+        </button>
+      </div>
+    </header>
+    <main>
+      <nav id="rail" aria-label="Studio">
+        <button data-panel="scene" class="on">
+          <i data-icon="box"></i><span data-en="Scene">صحنه</span>
+        </button>
+        <button data-panel="product">
+          <i data-icon="images"></i><span data-en="Product">محصول</span>
+        </button>
+        <button data-panel="copy">
+          <i data-icon="type"></i><span data-en="Text">متن</span>
+        </button>
+        <button data-panel="motion">
+          <i data-icon="orbit"></i><span data-en="Motion">حرکت</span>
+        </button>
+        <button data-panel="audio">
+          <i data-icon="music"></i><span data-en="Music">موسیقی</span>
+        </button>
+        <button data-panel="settings">
+          <i data-icon="settings"></i><span data-en="Settings">تنظیمات</span>
+        </button>
+      </nav>
+      <aside>
+        <fieldset id="formBox">
+          <article id="scene">
+            <div class="heading">
+              <h2 data-en="Scene settings">تنظیمات صحنه</h2>
+              <button
+                id="resetScene"
+                title="بازنشانی صحنه"
+                data-hint="Reset scene"
+              >
+                <i data-icon="rotate-ccw"></i>
+              </button>
+            </div>
+            <div class="section">
+              <div class="sub">
+                <h3 data-en="Environment">محیط استودیو</h3>
+                <div class="pages" dir="ltr">
+                  <button
+                    id="prevSet"
+                    title="محیط‌های قبلی"
+                    data-hint="Previous environments"
+                  >
+                    <i data-icon="chevron-left"></i></button
+                  ><button
+                    id="nextSet"
+                    title="محیط‌های بعدی"
+                    data-hint="More environments"
+                  >
+                    <i data-icon="chevron-right"></i>
+                  </button>
+                </div>
+              </div>
+              <select hidden id="styleId" aria-label="Scene">
+                <option data-en="Amber">کهربا</option>
+                <option data-en="Smoke">مه</option>
+                <option data-en="Ripples">موج آب</option>
+                <option data-en="Dust">ذرات</option>
+                <option selected data-en="Neon wave">موج نئون</option>
+                <option data-en="Solar">غروب</option>
+                <option data-en="Arctic">قطبی</option>
+                <option data-en="Silk">ابریشم</option>
+              </select>
+              <div id="looks"></div>
+            </div>
+            <div class="section" id="colorSection">
+              <h3 data-en="Ambient color">رنگ محیط</h3>
+              <div id="colors">
+                <label
+                  class="picker"
+                  title="رنگ دلخواه"
+                  data-hint="Custom color"
+                  ><input id="customColor" type="color" value="#9355ff" /><i
+                    data-icon="pipette"
+                  ></i
+                ></label>
+              </div>
+            </div>
+            <div class="section">
+              <div class="sub">
+                <h3 data-en="Lighting">نورپردازی</h3>
+                <label class="switch"
+                  ><input type="checkbox" id="lit" checked /><b></b
+                  ><span class="sr" data-en="Toggle light">نور</span></label
+                >
+              </div>
+              <div class="lightbox" id="lightbox">
+                <canvas
+                  id="ball"
+                  tabindex="0"
+                  role="slider"
+                  aria-label="Light direction"
+                  width="320"
+                  height="296"
+                ></canvas>
+                <div class="sliders">
+                  <label
+                    ><span data-en="Intensity">شدت نور</span
+                    ><output id="powerOut"></output
+                    ><input
+                      id="power"
+                      type="range"
+                      min="0"
+                      max="100"
+                      value="75"
+                  /></label>
+                  <label
+                    ><span data-en="Angle">زاویه نور</span
+                    ><output id="azOut"></output
+                    ><input
+                      id="az"
+                      type="range"
+                      min="-180"
+                      max="180"
+                      value="45"
+                  /></label>
+                </div>
+              </div>
+            </div>
+            <div class="section dialbox">
+              <label class="pair"
+                ><span data-en="Product rotation">چرخش محصول</span
+                ><output id="dialValue">0°</output>
+                <span id="dial"
+                  ><input
+                    type="range"
+                    id="turn"
+                    min="-24"
+                    max="24"
+                    step="2"
+                    value="0"
+                    aria-label="Product angle" /></span
+              ></label>
+            </div>
+            <div class="section">
+              <label class="pair"
+                ><span data-en="Atmospheric particles">ذرات معلق</span
+                ><span class="switch"
+                  ><input id="dust" type="checkbox" checked /><b></b></span
+              ></label>
+              <label class="pair" id="grade" hidden
+                ><span data-en="Warm grade">تون گرم</span
+                ><span class="switch"
+                  ><input type="checkbox" id="warm" checked /><b></b></span
+              ></label>
+            </div>
+          </article>
+          <article id="product" hidden>
+            <div class="heading">
+              <h2 data-en="Product image">تصویر محصول</h2>
+            </div>
+            <div class="section">
+              <label class="drop" id="drop" tabindex="0"
+                ><img id="thumb" src="assets/aura0.webp" alt="" /><i
+                  data-icon="image-plus"
+                ></i
+                ><strong id="filename" data-en="Choose or drop a photo"
+                  >انتخاب یا کشیدن عکس</strong
+                ><small>PNG · JPG · WebP</small
+                ><input
+                  type="file"
+                  id="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  hidden
+              /></label>
+              <button id="cut" class="wide accent">
+                <i data-icon="wand"></i
+                ><span data-en="Remove background">حذف پس‌زمینه</span>
+              </button>
+              <button class="wide" id="reset" data-en="Restore original">
+                بازگشت به عکس اصلی</button
+              ><small
+                data-en="Your photo stays on this device. A cutout works best."
+                >عکس روی دستگاه شما می‌ماند. برای نتیجه بهتر پس‌زمینه را حذف
+                کنید.</small
+              >
+            </div>
+            <div class="section">
+              <h3 data-en="Sample products">محصولات نمونه</h3>
+              <div class="samples">
+                <button id="cans">
+                  <img src="assets/aura0.webp" alt="" />AURA</button
+                ><button id="bottle"><img src="demo.png" alt="" />N°5</button>
+              </div>
+            </div>
+          </article>
+          <article id="copy" hidden>
+            <div class="heading">
+              <h2 data-en="Ad copy">متن تبلیغاتی</h2>
+              <label class="switch"
+                ><input type="checkbox" id="showText" checked /><b></b
+                ><span class="sr" data-en="Show text">نمایش متن</span></label
+              >
+            </div>
+            <div class="section fields">
+              <label
+                ><span data-en="Product / brand">نام محصول یا برند</span
+                ><input id="brand" dir="auto" maxlength="32" value="AURA"
+              /></label>
+              <label
+                ><span data-en="Tagline">شعار تبلیغاتی</span
+                ><input
+                  id="line"
+                  dir="auto"
+                  maxlength="55"
+                  value="صدا را احساس کن"
+              /></label>
+              <label
+                ><span data-en="Detail shot">متن نمای نزدیک</span
+                ><input
+                  id="hook"
+                  dir="auto"
+                  maxlength="55"
+                  value="فراتر از سکوت"
+              /></label>
+              <label
+                ><span data-en="Final shot">پایان تیزر</span
+                ><input id="cta" dir="auto" maxlength="38" value="تجربه‌اش کن"
+              /></label>
+            </div>
+            <div class="section fields">
+              <label
+                ><span data-en="Caption engine">روش نوشتن متن</span
+                ><select id="model">
+                  <option data-en="Instant template">قالب آماده</option>
+                  <option data-en="Qwen · ~520 MB">
+                    شعار با Qwen · حدود ۵۲۰ مگابایت
+                  </option>
+                </select></label
+              >
+              <button id="scriptBtn" class="wide accent">
+                <i data-icon="sparkles"></i
+                ><span data-en="Generate captions">ساخت متن</span>
+              </button>
+            </div>
+          </article>
+          <article id="motion" hidden>
+            <div class="heading">
+              <h2 data-en="Motion & camera">حرکت و دوربین</h2>
+            </div>
+            <div class="section fields">
+              <label
+                ><span data-en="Duration in seconds">مدت ویدیو به ثانیه</span
+                ><select id="duration">
+                  <option>6</option>
+                  <option selected>10</option>
+                  <option>15</option>
+                </select></label
+              >
+              <label
+                ><span data-en="Camera">حرکت دوربین</span
+                ><select id="travel">
+                  <option data-en="Cinematic · 4 shots">
+                    سینمایی · چهار نما
+                  </option>
+                  <option data-en="Slow push">نزدیک‌شدن آرام</option>
+                  <option data-en="Locked shot">نمای ثابت</option>
+                </select></label
+              >
+              <label class="pair"
+                ><span data-en="Product angle">زاویه محصول</span
+                ><output id="spinOut"></output
+                ><input
+                  type="range"
+                  id="spin"
+                  min="-24"
+                  max="24"
+                  value="0"
+                  step="2"
+              /></label>
+              <label class="pair"
+                ><span data-en="Scale">اندازه محصول</span
+                ><output id="sizeOut"></output
+                ><input type="range" id="size" min="60" max="130" value="100"
+              /></label>
+              <small
+                data-en="Drag AURA horizontally to orbit. Uploaded photos rotate in the image plane."
+                >برای چرخاندن هدفون، روی تصویر به چپ و راست بکشید. عکس‌های
+                آپلودی در صفحه تصویر می‌چرخند.</small
+              >
+            </div>
+          </article>
+          <article id="audio" hidden>
+            <div class="heading"><h2 data-en="Music">موسیقی</h2></div>
+            <div class="section">
+              <label class="drop" tabindex="0"
+                ><i data-icon="audio"></i
+                ><strong data-en="Choose your music">انتخاب موسیقی</strong
+                ><small>MP3 · WAV · AAC</small
+                ><input hidden id="music" type="file" accept="audio/*"
+              /></label>
+              <p id="trackName"></p>
+              <button class="wide" id="mute" data-en="Remove track" disabled>
+                حذف موسیقی
+              </button>
+              <small
+                data-en="Cuts snap to nearby beats. Short tracks loop until the end."
+                >زمان برش‌ها با ضرب‌های نزدیک هماهنگ می‌شود. قطعه‌های کوتاه تا
+                پایان تیزر تکرار می‌شوند.</small
+              >
+            </div>
+          </article>
+          <article id="settings" hidden>
+            <div class="heading"><h2 data-en="Settings">تنظیمات</h2></div>
+            <div class="section fields">
+              <label
+                ><span data-en="Preview quality">کیفیت پیش‌نمایش</span
+                ><select id="preview">
+                  <option value=".75" data-en="Balanced">متعادل</option>
+                  <option value=".45" data-en="Economy">اقتصادی</option>
+                  <option value="1" data-en="Full">کامل</option>
+                </select></label
+              >
+              <label
+                ><span data-en="Export quality">کیفیت خروجی</span
+                ><select id="quality">
+                  <option value="1">HD</option>
+                  <option value="1.5">Full HD</option>
+                  <option value=".66667">SD</option>
+                </select></label
+              >
+              <small
+                data-en="Economy mode lightens the preview only. Export runs on this device."
+                >حالت اقتصادی فقط کیفیت پیش‌نمایش را کم می‌کند. خروجی روی همین
+                دستگاه ساخته می‌شود.</small
+              >
+              <label class="pair"
+                ><span data-en="Loop preview">تکرار پخش</span
+                ><span class="switch"
+                  ><input type="checkbox" id="loop" checked /><b></b></span
+              ></label>
+            </div>
+          </article>
+        </fieldset>
+      </aside>
+      <section class="desk" id="desk">
+        <div class="toolbar">
+          <div class="tools">
+            <button id="undo" data-hint="Undo" title="بازگشت">
+              <i data-icon="undo"></i></button
+            ><button id="redo" data-hint="Redo" title="انجام دوباره">
+              <i data-icon="redo"></i>
+            </button>
+          </div>
+          <div class="tools">
+            <button
+              id="mode"
+              title="کیفیت پیش‌نمایش"
+              data-hint="Preview quality"
+            >
+              <i data-icon="monitor"></i><span id="previewName"></span></button
+            ><span class="divider"></span
+            ><label class="ratio"
+              ><i data-icon="frame"></i
+              ><select id="ratio" dir="ltr" aria-label="Aspect ratio">
+                <option value="405">16:9</option>
+                <option value="1280">9:16</option>
+                <option value="720">1:1</option></select
+              ><i data-icon="chevron-down"></i
+            ></label>
+          </div>
+        </div>
+        <div id="viewer">
+          <canvas
+            id="screen"
+            width="960"
+            height="540"
+            aria-label="Video preview"
+          ></canvas>
+        </div>
+        <div class="transport" dir="ltr">
+          <div class="timer">
+            <output id="time">00:00</output> <span>/</span>
+            <span id="length">00:10</span>
+          </div>
+          <div class="center">
+            <button id="back" title="نمای قبلی" data-hint="Previous shot">
+              <i data-icon="skip-back"></i>
+            </button>
+            <button id="play" title="پخش یا توقف" data-hint="Play or pause">
+              <i data-icon="play"></i>
+            </button>
+            <button id="forward" title="نمای بعدی" data-hint="Next shot">
+              <i data-icon="skip-forward"></i>
+            </button>
+          </div>
+          <div class="tools">
+            <button id="sound" title="صدای پیش‌نمایش" data-hint="Preview audio">
+              <i data-icon="volume"></i></button
+            ><button id="full" title="تمام‌صفحه" data-hint="Fullscreen">
+              <i data-icon="expand"></i>
+            </button>
+          </div>
+        </div>
+        <div class="editor" dir="ltr">
+          <div class="tracks">
+            <div id="ticks"></div>
+            <div id="strip"></div>
+            <input
+              id="seek"
+              type="range"
+              min="0"
+              max="1000"
+              value="0"
+              aria-label="Time"
+            />
+            <button id="audioLane">
+              <canvas id="wave" width="1400" height="64" hidden></canvas
+              ><span
+                ><i data-icon="plus"></i><i data-icon="music"></i
+                ><span data-en="Add music">افزودن موسیقی</span></span
+              >
+            </button>
+            <div id="head"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div id="toast" role="status">
+      <span id="modelStatus"></span><span id="status"></span>
     </div>
-    <output id="membership"></output
-    ><button hidden id="logout" data-en="Sign out">خروج</button>
-    <div id="members"></div>
-  </details>
-  <main>
-    <fieldset id="formBox">
-      <h2 data-en="Product video">تیزر محصول</h2>
-      <label class="upload" for="file"
-        ><span id="filename" data-en="＋ Choose a product photo"
-          >＋ انتخاب عکس محصول</span
-        ><br /><small>PNG · JPG · WebP</small></label
-      ><input
-        hidden
-        id="file"
-        type="file"
-        accept="image/png,image/jpeg,image/webp"
-      />
-      <label
-        ><span data-en="Brand or product">برند یا نام محصول</span
-        ><input id="brand" dir="auto" maxlength="32" value="N°5"
-      /></label>
-      <label
-        ><span data-en="Caption engine">روش نوشتن متن</span
-        ><select id="model">
-          <option data-en="Instant template">قالب آماده</option>
-          <option data-en="Qwen slogan · ~520 MB">
-            شعار با Qwen · حدود ۵۲۰ مگابایت
-          </option>
-        </select></label
-      >
-      <div class="row">
-        <button id="cut" data-en="Remove background">حذف پس‌زمینه</button
-        ><button id="reset" data-en="Original">عکس اصلی</button
-        ><button id="scriptBtn" data-en="Write captions">ساخت متن</button>
+    <dialog id="modal">
+      <div class="heading">
+        <h2 id="modalTitle"></h2>
+        <button id="close" title="بستن" data-hint="Close">
+          <i data-icon="x"></i>
+        </button>
       </div>
-      <label
-        ><span data-en="Opening">شروع</span
-        ><input id="hook" dir="auto" maxlength="55" value="ردی از یاس"
-      /></label>
-      <label
-        ><span data-en="Tagline">شعار تبلیغاتی</span
-        ><input id="line" dir="auto" maxlength="55" value="ادو پرفیوم"
-      /></label>
-      <label
-        ><span data-en="Call to action or price">دعوت به خرید یا قیمت</span
-        ><input id="cta" dir="auto" maxlength="38" value="کشف رایحه"
-      /></label>
-      <div class="row">
-        <label
-          ><span data-en="Style">سبک</span
-          ><select id="styleId">
-            <option data-en="Atelier · amber">استودیو · کهربایی</option>
-            <option data-en="Smoke">دود</option>
-            <option data-en="Ripples">موج آب</option>
-            <option data-en="Dust">ذرات</option>
-          </select></label
+      <div id="helpPage" hidden>
+        <p
+          data-en="In Product, choose a photo and remove its background. Select a scene, then drag the light sphere and the product to direct the shot."
         >
-        <label
-          ><span data-en="Format">ابعاد</span
-          ><select id="ratio" dir="ltr">
-            <option value="1280">9:16</option>
-            <option value="720">1:1</option>
-            <option value="405">16:9</option>
-          </select></label
+          در بخش محصول، عکس را انتخاب و پس‌زمینه را حذف کنید. یک صحنه انتخاب
+          کنید و با کشیدن گوی نور و محصول، زاویه را تغییر بدهید.
+        </p>
+        <p
+          data-en="Use the timeline or press Space to preview. Change quality in Settings. Export to review and save a video."
         >
-        <label
-          ><span data-en="Seconds">ثانیه</span
-          ><select id="duration">
-            <option>6</option>
-            <option>10</option>
-            <option>15</option>
-          </select></label
-        >
+          برای پخش، روی نوار زمان بزنید یا کلید فاصله را فشار دهید. کیفیت را در
+          تنظیمات انتخاب کنید. از «خروجی ویدیو» برای بازبینی و ذخیره استفاده
+          کنید.
+        </p>
+        <p data-en="Edits stay in this tab. Download before closing it.">
+          ویرایش‌ها در همین تب می‌مانند. قبل از بستن، خروجی را ذخیره کنید.
+        </p>
       </div>
-      <div class="row">
-        <label
-          ><span data-en="Preview">پیش‌نمایش</span
-          ><select id="preview">
-            <option value=".5" data-en="Light">سبک</option>
-            <option value=".33333" data-en="Economy">اقتصادی</option>
-            <option value="1" data-en="Full">کامل</option>
-          </select></label
-        >
-        <label
-          ><span data-en="Export">خروجی</span
-          ><select id="quality">
-            <option value="1">HD</option>
-            <option value="1.5">Full HD</option>
-            <option value=".66667">SD</option>
-          </select></label
-        >
+      <div id="accountPage" hidden>
+        <div id="credentials">
+          <input
+            id="email"
+            placeholder="Email"
+            type="email"
+            autocomplete="email"
+          /><input
+            id="password"
+            placeholder="Password"
+            type="password"
+          /><button id="login" data-en="Sign in">ورود</button
+          ><button id="join" data-en="Sign up">ثبت نام</button>
+        </div>
+        <output id="membership"></output
+        ><button hidden id="logout" data-en="Sign out">خروج</button>
+        <div id="members"></div>
       </div>
-      <label
-        ><input type="checkbox" style="width: auto" id="warm" checked />
-        <span data-en="Warm colour grade · Atelier"
-          >تون گرم در سبک استودیو</span
-        ></label
-      >
-      <label
-        ><span data-en="Music · cuts follow transients"
-          >موسیقی برای تنظیم برش‌ها</span
-        ><input id="music" type="file" accept="audio/*"
-      /></label>
-      <button id="mute" data-en="Remove track">حذف صدا</button>
-      <small id="modelStatus"></small
-      ><button id="render" data-en="Export video ↓">
-        ساخت و دانلود ویدئو ↓
-      </button>
-    </fieldset>
-    <section>
-      <canvas id="screen" width="720" height="1280"></canvas>
-      <footer>
-        <button id="play">Ⅱ</button
-        ><input
-          id="seek"
-          type="range"
-          min="0"
-          max="1000"
-          value="0"
-          aria-label="Time"
-        /><output id="time"></output>
-      </footer>
-    </section>
-  </main>
-  <small id="status" role="status"></small
-  ><a id="save" hidden></a>
-  <script src="ort.wasm.min.js"></script>
-  <script src="app.js"></script>
+      <form id="renamePage" hidden>
+        <input id="newName" required maxlength="45" dir="auto" /><button
+          class="primary wide"
+          data-en="Save"
+        >
+          ذخیره
+        </button>
+      </form>
+      <div id="outputPage" hidden>
+        <video id="result" playsinline controls></video
+        ><a id="save" class="wide primary"></a>
+      </div>
+    </dialog>
+    <script src="ort.wasm.min.js"></script>
+    <script src="app.js"></script>
+  </body>
 </html>

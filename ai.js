@@ -43,6 +43,15 @@ export async function removeBackground(pic) {
       t = Math.min(t, v);
     }
   }
+  // Exclude low coverage mask tails from the product bounding box.
+  const rowSize = (row) => {
+    let count = 0;
+    for (let x = l; x <= r; x++) if (p[(row * 320 + x) * 4 + 3] > 160) count++;
+    return count;
+  };
+  const floor = b;
+  while (b > floor - (floor - t) * 0.22 && rowSize(b) < (r - l) * 0.08) b--;
+  if (b < floor) b++;
   if (r <= l || b <= t) throw Error("Empty mask");
   ctx.putImageData(frame, 0, 0);
   const mask = await createImageBitmap(canvas);

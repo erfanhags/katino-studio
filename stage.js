@@ -16,7 +16,7 @@ function setup() {
   key.position.set(3, 4, 2);
   scene.add(key, new T.AmbientLight(0xffffff, 0.55), base, ring);
 }
-export function stage(g, h, t, mode) {
+export function stage(g, h, t, mode, dust = true) {
   if (renderer === undefined)
     try {
       setup();
@@ -62,7 +62,7 @@ export function stage(g, h, t, mode) {
       g.ellipse(360, h * 0.79, 650 * p, h * 0.17 * p, 0, 0, Math.PI * 2);
       g.stroke();
     }
-  } else {
+  } else if (dust) {
     g.fillStyle = "#ffeac7";
     for (let j = 0; j < 130; j++) {
       let p = (j * 0.731 + t * 0.65) % 1;
