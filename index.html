@@ -160,12 +160,53 @@
               accept="image/png,image/webp,image/jpeg"
             />
           </label>
+          <button
+            id="newProduct"
+            hidden
+            data-en="Clear sample and add my product"
+          >
+            حذف نمونه و انتخاب محصول خودم
+          </button>
           <div id="gallery"></div>
           <div class="rowLabel" id="orderHint" hidden>
             <span data-en="First photo is the cover. Use arrows to reorder."
               >عکس اول نمای اصلی است. با فلش‌ها ترتیب را تغییر بده.</span
             >
           </div>
+          <details id="modelLab">
+            <summary>
+              <i data-icon="box"></i
+              ><span data-en="360° product model">مدل سه‌بعدی محصول</span
+              ><b>3D</b>
+            </summary>
+            <p
+              data-en="Shoot 4–10 equally spaced views around the product at eye level. Start at the front and move to its right. Keep the product upright and the camera level. Remove all backgrounds."
+            >
+              ۴ تا ۱۰ عکس با فاصله زاویه‌ای مساوی دور محصول بگیر. از روبه‌رو به
+              سمت راست محصول حرکت کن. محصول ایستاده، دوربین هم‌ارتفاع مرکز و
+              پس‌زمینه‌ها حذف‌شده باشن.
+            </p>
+            <label
+              ><input id="caps" type="checkbox" />
+              <span data-en="Last two photos are top then bottom"
+                >دو عکس آخر به ترتیب از بالا و زیر هستن</span
+              ></label
+            >
+            <p
+              data-en="Keep the front edge at the bottom of the top view and the top of the bottom view. Hidden recesses are approximate."
+            >
+              در عکس بالا، جلوی محصول پایین کادر و در عکس زیر، بالای کادر باشه.
+              فرورفتگی‌های پنهان تقریبی هستن.
+            </p>
+            <button
+              id="build3d"
+              class="adjust"
+              data-en="Reconstruct from photos"
+            >
+              بازسازی از عکس‌ها
+            </button>
+            <output id="modelNote" role="status"></output>
+          </details>
           <label class="nameField"
             ><span data-en="Product name">نام محصول</span>
             <small data-en="(optional)">(اختیاری)</small
@@ -252,6 +293,12 @@
                 <i data-icon="play"></i>
               </button>
             </div>
+            <button id="demo3d" class="adjust">
+              <i data-icon="box"></i
+              ><span data-en="Try 3D with ten sample views"
+                >تست بازسازی سه‌بعدی با ۱۰ عکس نمونه</span
+              >
+            </button>
             <div class="sampleLabel">
               <span data-en="Made with these four views"
                 >ساخته‌شده با این چهار زاویه</span
@@ -277,6 +324,35 @@
                 max="1000"
                 value="0"
               /><output id="timestamp"></output>
+            </div>
+            <div id="modelTools" hidden>
+              <label
+                ><span data-en="Orbit">چرخش</span
+                ><input
+                  id="orbit"
+                  dir="ltr"
+                  type="range"
+                  min="0"
+                  max="360"
+                  value="0"
+              /></label>
+              <label
+                ><span data-en="Elevation">ارتفاع دید</span
+                ><input
+                  id="pitch"
+                  dir="ltr"
+                  type="range"
+                  min="-90"
+                  max="90"
+                  value="0"
+              /></label>
+              <div>
+                <button id="save3d" class="adjust">
+                  <i data-icon="download"></i
+                  ><span data-en="Download GLB">دانلود مدل GLB</span>
+                </button>
+                <button id="flat" data-en="Use photos">برگشت به عکس‌ها</button>
+              </div>
             </div>
             <p id="sourceNote"></p>
           </div>

@@ -210,7 +210,8 @@ function caption(g, text, x, y, size, weight, space, max, alpha) {
   g.restore();
 }
 export function commercial(g, h, o) {
-  const { pic, t, cuts, labels, travel, size, angle, isolated } = o;
+  const { t, cuts, labels, travel, size, angle, isolated } = o;
+  const pic = o.model || o.pic;
   const index = shotNumber(cuts, t),
     first = index === 0,
     last = index === cuts.length - 2;
@@ -300,17 +301,26 @@ export function commercial(g, h, o) {
     g.roundRect(-w / 2, -v / 2, w, v, Math.min(w, v) * 0.042);
     g.clip();
   }
-  const relight = isolated && o.power && !o.mini && g.canvas.width > 640;
-  const shot = relight
-    ? illuminate(
-        pic,
-        o.power,
-        o.az,
-        index % 2 ? 1 - e : e,
-        Math.max(g.canvas.width, g.canvas.height),
-      )
-    : pic;
-  g.drawImage(shot, -w / 2, -v / 2, w, v);
+  if (o.model) {
+    const turn = travel === 2 ? 0 : smooth(t);
+    const yaw = turn * 2 * PI + ((o.model.offset || 0) * PI) / 180;
+    const pitch =
+      ((o.model.pitch || 0) * PI) / 180 +
+      (travel === 2 ? 0 : 0.19 * sin(turn * PI));
+    o.model.draw(g, w, v, yaw, pitch, o.power, o.az, o.mini);
+  } else {
+    const relight = isolated && o.power && !o.mini && g.canvas.width > 640;
+    const shot = relight
+      ? illuminate(
+          pic,
+          o.power,
+          o.az,
+          index % 2 ? 1 - e : e,
+          Math.max(g.canvas.width, g.canvas.height),
+        )
+      : pic;
+    g.drawImage(shot, -w / 2, -v / 2, w, v);
+  }
   g.restore();
   if (hasTitle) {
     const tx = wide ? (mid ? 510 : 204) : 360;

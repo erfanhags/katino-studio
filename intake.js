@@ -1,3 +1,4 @@
+import { reconstruct } from "./reconstruct.js";
 import { removeBackground } from "./ai.js";
 import { icon } from "./ui.js";
 
@@ -187,7 +188,13 @@ export function createIntake(api) {
   function jump(index) {
     active = index;
     const cuts = api.cuts();
-    api.jump((cuts[index] + cuts[index + 1]) / 2);
+    if (model) {
+      const yaw = index < model.count ? (index * 360) / model.count : 0;
+      $("orbit").value = model.offset = yaw;
+      $("pitch").value = model.pitch =
+        index < model.count ? 0 : index === model.count ? 90 : -90;
+      api.jump(0);
+    } else api.jump((cuts[index] + cuts[index + 1]) / 2);
     Array.from($("angleList").children).forEach((el, i) =>
       el.classList.toggle("chosen", index === i),
     );
@@ -243,6 +250,8 @@ export function createIntake(api) {
           rows.splice(i, 1)[0].pic.close();
           active = Math.min(active, rows.length - 1);
           if (!rows.length) {
+            $("newProduct").hidden = true;
+            $("caps").checked = false;
             $("autoCut").checked = true;
             active = 0;
             showForm();
@@ -284,7 +293,126 @@ export function createIntake(api) {
       $("angleList").append(entry);
     });
   }
+  let model = null;
+  $("demo3d").onclick = async () => {
+    if (rows.length || processing) return;
+    freeze(true);
+    let files;
+    try {
+      files = await Promise.all(
+        Array.from({ length: 10 }, async (_, i) => {
+          const res = await fetch("show/scan-" + i + ".webp");
+          if (!res.ok) throw Error();
+          return new File([await res.blob()], i + ".webp", {
+            type: "image/webp",
+          });
+        }),
+      );
+    } catch {
+      error(say("نمونه در دسترس نیست", "Sample unavailable"));
+      return;
+    } finally {
+      freeze(false);
+    }
+    await collect(files);
+    if (rows.length !== 10) return;
+    $("newProduct").hidden = false;
+    $("caps").checked = true;
+    $("modelLab").open = true;
+    $("brand").value = $("productName").value = "ZEST";
+    $("build3d").click();
+  };
+  $("newProduct").onclick = () => {
+    for (const row of rows) row.pic.close();
+    rows.length = 0;
+    active = 0;
+    $("newProduct").hidden = true;
+    $("caps").checked = false;
+    $("autoCut").checked = true;
+    api.clear();
+    change();
+    showForm();
+    $("file").click();
+  };
+  function resetModel() {
+    model?.dispose();
+    model = null;
+    $("modelTools").hidden = true;
+    $("caps").disabled = false;
+    $("build3d").disabled = false;
+    $("modelNote").textContent = "";
+  }
+  $("flat").onclick = () => {
+    resetModel();
+    ui.refresh();
+    jump(0);
+  };
+  $("build3d").onclick = async () => {
+    if (
+      rows.length - ($("caps").checked ? 2 : 0) < 4 ||
+      rows.some((r) => !r.isolated)
+    ) {
+      $("modelNote").textContent = say(
+        "حداقل ۴ نمای دور محصول و حذف پس‌زمینه همه عکس‌ها لازمه.",
+        "Provide at least four side views with backgrounds removed on every photo.",
+      );
+      return;
+    }
+    freeze(true);
+    try {
+      model = await reconstruct(rows, $("caps").checked, (n) =>
+        progress(say("بازسازی سه‌بعدی", "Building model"), n),
+      );
+      $("caps").disabled = $("build3d").disabled = true;
+      $("modelTools").hidden = false;
+      $("modelNote").textContent = say(
+        "مدل آماده است. تیزر با چرخش سه‌بعدی ساخته می‌شه.",
+        "Model ready. Video now uses the 3D orbit.",
+      );
+      $("orbit").value = $("pitch").value = 0;
+      api.jump(0);
+      ui.refresh();
+      $("yourFilm").scrollIntoView({ block: "center", behavior: "smooth" });
+    } catch (e) {
+      resetModel();
+      $("modelNote").textContent = say(
+        "بازسازی نشد. زاویه‌ها، برش عکس‌ها و پشتیبانی WebGL 2 رو بررسی کن.",
+        "Check silhouettes, capture angles and WebGL 2 support.",
+      );
+      console.warn(e);
+    } finally {
+      freeze(false);
+    }
+  };
+  $("orbit").oninput = () => {
+    if (model) {
+      model.offset = +$("orbit").value;
+      api.jump(0);
+    }
+  };
+  $("pitch").oninput = () => {
+    if (model) {
+      model.pitch = +$("pitch").value;
+      api.pause();
+    }
+  };
+  $("save3d").onclick = async () => {
+    freeze(true);
+    try {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(await model.save());
+      a.download = "Katino-Product.glb";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    } catch (e) {
+      api.notify(say("ذخیره مدل ناموفق بود", "Model export failed"));
+      console.warn(e);
+    } finally {
+      freeze(false);
+    }
+  };
   function change() {
+    resetModel();
     const n = rows.length;
     if (
       n &&
@@ -309,6 +437,7 @@ export function createIntake(api) {
     cut = $("autoCut").checked,
   ) {
     if (processing || api.busy()) return;
+    if (!replace) $("newProduct").hidden = true;
     const slots = replace ? maxViews : maxViews - rows.length;
     const offered = Array.from(files),
       batch = offered.slice(0, slots);
@@ -448,7 +577,7 @@ export function createIntake(api) {
     $("brand").value = e.target.value;
     $("projectName").textContent =
       e.target.value.trim() || say("تیزر محصول", "Product film");
-    if (rows.length) jump(0);
+    if (rows.length && !model) jump(0);
   };
   $("make").onclick = () => {
     if (!rows.length) {
@@ -473,5 +602,14 @@ export function createIntake(api) {
     drawRows();
   });
   showForm();
-  return { rows, progress, freeze, showForm, drawRows };
+  return {
+    get model() {
+      return model;
+    },
+    rows,
+    progress,
+    freeze,
+    showForm,
+    drawRows,
+  };
 }

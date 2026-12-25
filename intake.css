@@ -635,3 +635,78 @@ html[dir="rtl"] .quickSelect select {
       auto;
   }
 }
+#modelLab,
+#modelTools {
+  margin: 15px 0;
+  padding: 12px 14px;
+  border: 1px solid #aa81ff44;
+  border-radius: 13px;
+  background: linear-gradient(110deg, #7932ff10, #ae8aff0b);
+}
+#modelLab summary,
+#modelTools div,
+#modelTools label,
+#modelLab label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+}
+#modelLab summary {
+  font-weight: 680;
+  color: #e3d8ff;
+}
+#modelLab summary b {
+  margin-inline-start: auto;
+  color: #bf9fff;
+  font-size: 12px;
+}
+#modelLab summary:after {
+  content: "+";
+  font-size: 17px;
+}
+#modelLab[open] summary:after {
+  content: "−";
+}
+#modelLab p,
+#modelNote {
+  font-size: 13px;
+  line-height: 1.9;
+  color: #b9b3ca;
+  margin-top: 8px;
+  display: block;
+}
+#modelLab label,
+#modelLab button,
+#modelTools div {
+  margin-top: 12px;
+}
+#modelLab button {
+  width: 100%;
+  background: #814cf02e;
+  color: #d4beff;
+}
+#modelTools label span {
+  min-width: 78px;
+}
+#modelTools label + label {
+  margin-top: 12px;
+}
+#modelTools div {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#modelNote:empty {
+  display: none;
+}
+#demo3d {
+  width: 100%;
+  margin-top: 16px;
+  background: #a780ff0d;
+  border-color: #976cff44;
+  color: #d4beff;
+}
+#newProduct {
+  color: #cdb6ff;
+  margin-inline: auto;
+}

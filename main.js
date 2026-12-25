@@ -441,6 +441,7 @@ function snap(f) {
   return best;
 }
 function cutList() {
+  if (intake?.model) return plan(2, seconds(), snap);
   const count = intake?.rows.length || 0;
   if (count !== 1 || $("styleId").selectedIndex >= 4)
     return plan(count, seconds(), snap);
@@ -478,6 +479,7 @@ function paint(g, h, t, mini = false) {
   const az = +$("az").value;
   if (style >= 4 || intake.rows.length > 1) {
     commercial(g, h, {
+      model: intake.model,
       mini,
       t,
       cuts,

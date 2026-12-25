@@ -1,4 +1,6 @@
 """Exercise the built site in Chromium. Start the server with npm start."""
+import json
+import struct
 import os
 import wave
 from pathlib import Path
@@ -127,6 +129,30 @@ def smoke(page, folder):
     assert page.evaluate("document.body.scrollWidth") <= 390
     page.click("#lang")
     assert page.evaluate("document.body.scrollWidth") <= 390
+    page.reload()
+    page.click("#demo3d")
+    page.wait_for_selector("#modelTools")
+    assert page.evaluate("document.body.scrollWidth") <= 390
+    before = page.locator("#screen").screenshot()
+    page.locator("#orbit").evaluate("el=>{el.value=120; el.dispatchEvent(new Event('input',{bubbles:true}))}")
+    page.wait_for_timeout(450)
+    assert before != page.locator("#screen").screenshot()
+    with page.expect_download() as file:
+        page.click("#save3d")
+    data = file.value.path().read_bytes()
+    magic, version, size, length = struct.unpack_from("<4sIII", data)
+    assert (magic, version, size) == (b"glTF", 2, len(data))
+    gltf = json.loads(data[20:20+length])
+    primitive = gltf["meshes"][0]["primitives"][0]
+    assert gltf["images"] and "TEXCOORD_0" in primitive["attributes"]
+    positions = gltf["accessors"][primitive["attributes"]["POSITION"]]
+    assert positions["count"] > 1000 and positions["max"][2] > positions["min"][2]
+    page.click("#flat")
+    assert page.is_hidden("#modelTools")
+    with page.expect_file_chooser():
+        page.click("#newProduct")
+    count(0)
+    assert page.is_visible("#example")
     assert not errors, errors
     print("Offline uploads, background removal, editing, downloads and mobile layout passed")
 

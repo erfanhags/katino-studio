@@ -4,11 +4,21 @@
 
 برای تغییر نور صحنه، متن فارسی یا انگلیسی و افزودن موسیقی به «ویرایش پیشرفته» برو. اگر بخشی از محصول اشتباهی حذف شد، در پنل محصول عکس مورد نظر را انتخاب کن و «عکس اصلی» را بزن. برای حذف آسان‌تر پس‌زمینه، از زمینهٔ ساده و رنگ متضاد با محصول استفاده کن.
 
-پردازش ویدیو و عکس روی دستگاه انجام می‌شود. در تب فعلی بمان و پیش از بستن آن خروجی را دانلود کن. برای دستگاه‌های ضعیف پیش‌نمایش اقتصادی و خروجی HD مناسب‌تر است. نمونهٔ نوشیدنی فقط برای نمایش است و وارد پروژهٔ کاربر نمی‌شود.
+پردازش ویدیو و عکس روی دستگاه انجام می‌شود. در تب فعلی بمان و پیش از بستن آن خروجی را دانلود کن. برای دستگاه‌های ضعیف پیش‌نمایش اقتصادی و خروجی HD مناسب‌تر است. برای امتحان کردن مدل‌سازی روی «تست بازسازی سه‌بعدی با ۱۰ عکس نمونه» بزن. برای شروع دوباره، «حذف نمونه و انتخاب محصول خودم» را انتخاب کن.
+
+## بازسازی سه‌بعدی
+
+۸ عکس با گام ۴۵ درجه از روبه‌رو، سمت راست، پشت و سمت چپ به ترتیب دور محصول بگیر. دوربین را در ارتفاع مرکز محصول نگه دار. زاویه و فاصلهٔ دوربین نباید تغییر کند. برای پوشش بیشتر دو عکس از بالا و زیر را به ترتیب آخر بگذار. در نمای بالا لبهٔ جلویی محصول پایین عکس باشد و در نمای زیر بالای عکس. پس‌زمینه را حذف کن و در «مدل سه‌بعدی محصول» گزینهٔ دو عکس آخر را مطابق ورودی بزن. «بازسازی از عکس‌ها» مدل قابل چرخش را می‌سازد. می‌توانی مدل GLB را بگیری یا روی «ساخت تیزر» بزنی.
+
+## Local 3D reconstruction
+
+Use 4–10 equally spaced level views around one upright subject, starting at the front and moving towards the right side. The optional top and bottom pair counts towards the ten-image limit. WebGL 2 is required for 3D. Katino intersects silhouettes on a voxel grid, extracts a triangle mesh with marching cubes, smooths shared vertices and projects photos onto a UV atlas. It exports a textured GLB in relative units and renders the orbit into the video. Editing the input set invalidates the model.
+
+The visual hull assumes orthographic projection and centered masks. Use a longer focal length from a distance. Inconsistent angles, occlusions, asymmetry and poor background removal can cause distortion. Recesses invisible in outline, reflective or transparent materials and fine details may be inaccurate. Lighting differences may cause texture seams. No camera pose estimation or metric calibration is included.
 
 ## Multi-angle product films
 
-Select up to ten JPG, PNG or WebP photos of the same product. The first shot returns at the end. Every other angle appears in the selected order. A single upload also works. The studio animates and lights the supplied views, without synthesizing additional viewpoints or recovering hidden surfaces. Use similar exposure and focal lengths for consistent cuts.
+Select up to ten JPG, PNG or WebP photos of the same product. The first shot returns at the end. Every other angle appears in the selected order. A single upload also works. In photo mode the studio animates and lights the supplied views. Use similar exposure and focal lengths for consistent cuts.
 
 - Choose landscape, portrait or square, then 6, 10 or 15 seconds. Full HD is the default. Review the final encoded file before downloading.
 - Background removal runs locally on opaque images. Transparent assets keep their own masks. To retain a photo’s background, turn off automatic removal or restore the individual original in Edit → Product.
