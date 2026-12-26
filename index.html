@@ -167,6 +167,38 @@
           >
             حذف نمونه و انتخاب محصول خودم
           </button>
+          <div id="direction" hidden>
+            <label
+              ><span data-en="Product type · editable"
+                >تشخیص محصول · قابل تغییر</span
+              ><select id="category">
+                <option value="general" data-en="General">عمومی</option>
+                <option value="perfume" data-en="Fragrance">عطر</option>
+                <option value="glass" data-en="Bottle / cosmetics">
+                  بطری و آرایشی
+                </option>
+                <option value="tech" data-en="Electronics">
+                  کالای دیجیتال
+                </option>
+                <option value="fashion" data-en="Fashion">
+                  پوشاک و اکسسوری
+                </option>
+                <option value="food" data-en="Food">خوراکی</option>
+              </select></label
+            >
+            <label
+              ><span data-en="Direction">کارگردانی</span
+              ><select id="creative">
+                <option value="set" data-en="Studio lighting">
+                  نور استودیویی
+                </option>
+                <option value="graphic" data-en="Graphic">گرافیکی</option>
+              </select></label
+            >
+            <button id="cutout" class="adjust" data-en="Inspect cutout · PNG">
+              دانلود برش عکس اول · PNG
+            </button>
+          </div>
           <div id="gallery"></div>
           <div class="rowLabel" id="orderHint" hidden>
             <span data-en="First photo is the cover. Use arrows to reorder."
@@ -217,6 +249,12 @@
               dir="auto"
               placeholder="مثلاً عطر نارنج"
           /></label>
+          <button id="fontsQuick">
+            <i data-icon="type"></i
+            ><span data-en="64 fonts & text colors"
+              >۶۴ فونت و رنگ نوشته‌ها</span
+            >
+          </button>
           <div class="quickSelect">
             <label
               ><span data-en="Aspect ratio">ابعاد تصویر</span
@@ -537,6 +575,9 @@
             </button>
           </article>
           <article id="copy" hidden>
+            <button id="fontsEdit" data-en="Fonts & colors">
+              فونت‌ها و رنگ نوشته‌ها
+            </button>
             <div class="heading">
               <h2 data-en="Ad copy">متن تبلیغاتی</h2>
               <label class="switch"
@@ -766,6 +807,38 @@
     <div id="toast" role="status">
       <span id="modelStatus"></span><span id="status"></span>
     </div>
+    <dialog id="letters">
+      <div class="typeBar">
+        <h2 data-en="Typography">طراحی نوشته‌ها</h2>
+        <button id="arabicTab">فارسی · ۳۰</button
+        ><button id="latinTab">Latin · 34</button
+        ><button id="applyFonts" class="primary" data-en="Done">تأیید</button>
+      </div>
+      <select id="arabic" hidden></select
+      ><select id="latin" hidden></select>
+      <div class="typeBar">
+        <input
+          id="tryText"
+          dir="auto"
+          maxlength="48"
+          placeholder="متن آزمایشی · Preview"
+        /><input id="findFont" placeholder="جستجو · Search" />
+      </div>
+      <div class="typeBar">
+        <div id="inks"></div>
+        <input id="ink" type="color" value="#fff5df" aria-label="Color" />
+        <select id="finish" aria-label="Effect">
+          <option value="shadow" data-en="Soft shadow">سایه نرم</option>
+          <option value="clean" data-en="Clean">بدون سایه</option>
+          <option value="glow" data-en="Glow">درخشش</option>
+        </select>
+        <label
+          ><span data-en="Size">اندازه</span
+          ><input id="letterSize" type="range" min="60" max="125" value="100"
+        /></label>
+      </div>
+      <div id="typeGrid"></div>
+    </dialog>
     <dialog id="modal">
       <div class="heading">
         <h2 id="modalTitle"></h2>

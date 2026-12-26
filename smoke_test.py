@@ -56,6 +56,19 @@ def smoke(page, folder):
     count(4)
     assert page.is_hidden("#example")
     page.fill("#productName", "محصول من")
+    page.click("#fontsQuick")
+    assert page.locator("#typeGrid button").count() == 30
+    page.fill("#findFont","Lalezar")
+    page.click("#typeGrid button")
+    assert page.input_value("#arabic") == "lalezar"
+    page.click("#latinTab")
+    assert page.locator("#typeGrid button").count() == 34
+    page.fill("#findFont","Cinzel")
+    page.click("#typeGrid button")
+    assert page.input_value("#latin") == "cinzel"
+    page.locator("#inks button").nth(1).click()
+    assert page.input_value("#ink") == "#f4ce86"
+    page.click("#applyFonts")
     page.locator(".photo").first.locator("div button").last.click()
     assert page.locator(".photo").first.locator("button").first.get_attribute("title") == "1.webp"
     page.locator(".photo").last.locator("button").nth(1).click()

@@ -42,3 +42,11 @@ smoke_test.py is an optional Linux Playwright test with Chromium and a local run
 ## Cinematic edit
 
 The Studio scene with Cinematic motion and a cutout uses a close-up reveal, oversized brand type, alternating product rows, a detail pass and a reflective end frame. Four views give the complete five-shot edit. With a reconstructed model the middle array rotates through a full turn. Choose Slow push for the simpler orbit. In Edit → Music, select transition sound effects to generate air and impact sounds locally, or use an uploaded track. Selecting one replaces the other. The site sample uses the four original renders, captions and generated sound effects, with audio converted to AAC for MP4 playback.
+
+## Fonts, color and product lighting
+
+«۶۴ فونت و رنگ نوشته‌ها» را در صفحه اول باز کن. برای نام لاتین و شعار فارسی می‌توانی دو فونت جدا انتخاب کنی. متن کادر نمونه فقط برای مقایسه است. نام و شعار واقعی را در بخش «متن» بنویس. رنگ، اندازه و افکت برای همه نوشته‌های تیزر اعمال می‌شوند.
+
+The offline type library contains 30 Arabic-script faces checked for Persian letters and 34 Latin faces from Fontsource. Individual license notices live alongside the WOFF2 files in fonts/. The opening sample shows the Graphic option. Studio lighting uses a pre-rendered Cycles set, contact shading and category-specific grading on cutouts. Its geometry and camera motion are approximations. The 3D option still uses the mesh renderer.
+
+The first input uses the [ONNX Model Zoo quantized MobileNetV2](https://github.com/onnx/models/tree/main/validated/vision/classification/mobilenet) ImageNet classifier locally. A subset of class IDs maps to lighting categories. Unsupported or uncertain predictions default to General. Edit the category if the prediction is wrong. The classifier does not identify exact brands. The U²-Net mask is refined with a color-guided filter on uncertain pixels. The PNG button downloads the first cutout before grading. Transparent and reflective objects may retain some background spill.

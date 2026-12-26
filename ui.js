@@ -1,3 +1,4 @@
+import { refreshLetters } from "./lettering.js";
 import {
   createElement,
   Lock,
@@ -256,6 +257,11 @@ export function setupUI(api) {
     $("preview").focus({ preventScroll: true });
   };
   const snapshots = [
+    "arabic",
+    "latin",
+    "ink",
+    "finish",
+    "letterSize",
     "styleId",
     "spin",
     "size",
@@ -392,6 +398,7 @@ export function setupUI(api) {
     pick(8);
   };
   function update() {
+    refreshLetters();
     const color = $("customColor").value;
     all("#colors button").forEach((el, i) =>
       el.classList.toggle("on", swatches[i] === color),
@@ -663,6 +670,7 @@ export function setupUI(api) {
   document.addEventListener("keydown", (e) => {
     if (
       mod.open ||
+      $("letters").open ||
       document.querySelector("main").hidden ||
       document.querySelector("main").inert ||
       /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)

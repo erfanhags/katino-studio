@@ -1,3 +1,4 @@
+import { typeset } from "./lettering.js";
 // Fixed virtual coordinates. Cache the colour pass and relight just the silhouette.
 let last, plate, layer, shadow, back, key, rim;
 function surface(w, h) {
@@ -235,10 +236,7 @@ export function atelier(g, h, pic, t, cuts, labels, quality, warm) {
       g.textAlign = "center";
       g.textBaseline = "middle";
       g.direction = /[\u0600-\u06ff]/.test(text) ? "rtl" : "ltr";
-      g.font =
-        size * m + "px " + (serif ? "Georgia,serif" : "Arial,sans-serif");
-      g.shadowColor = "#160904";
-      g.shadowBlur = 6;
+      typeset(g, text, size * m);
       g.fillText(text, 360, h * pos, 605);
       g.restore();
     };

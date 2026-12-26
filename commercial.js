@@ -1,3 +1,4 @@
+import { typeset, room } from "./lettering.js";
 import { glow, hue, environment } from "./worlds.js";
 import { stage } from "./stage.js";
 
@@ -201,7 +202,7 @@ function caption(g, text, x, y, size, weight, space, max, alpha) {
   g.shadowColor = "#08031980";
   g.shadowBlur = 6;
   const track = rtl ? 0 : space;
-  g.font = weight + " " + size + "px Manrope,Vazir,Arial,sans-serif";
+  typeset(g, text, size);
   if ("letterSpacing" in g) g.letterSpacing = track + "px";
   const fit = Math.min(1, max / Math.max(1, g.measureText(text).width));
   g.translate(x, y);
@@ -470,6 +471,15 @@ export function commercial(g, h, o) {
     first = index === 0,
     last = index === cuts.length - 2;
   const u = clip((t - cuts[index]) / (cuts[index + 1] - cuts[index]));
+  if (
+    o.style === 8 &&
+    isolated &&
+    travel === 0 &&
+    o.studio &&
+    room.naturalWidth &&
+    !o.model
+  )
+    return maison(g, h, o, index, u, last);
   if (o.style === 8 && isolated && travel === 0)
     return campaign(g, h, o, index, u, last);
   const e = travel === 2 ? 0.5 : smooth(u);
@@ -637,6 +647,179 @@ export function commercial(g, h, o) {
     g.globalAlpha = 0.22 * (1 - smooth(u / 0.12));
     glow(g, index % 2 ? 70 : 645, h * 0.52, 630, h, "#ffecdb");
     g.restore();
+  }
+  g.restore();
+}
+
+// Camera and product share the pedestal's contact point, at 76% of the plate.
+let lastBottle, balanced;
+function bottle(pic) {
+  if (lastBottle === pic) return balanced;
+  const canvas = document.createElement("canvas");
+  canvas.width = pic.width;
+  canvas.height = pic.height;
+  const c = canvas.getContext("2d");
+  c.drawImage(pic, 0, 0);
+  const frame = c.getImageData(0, 0, pic.width, pic.height),
+    d = frame.data;
+  // Neutralize only bright, low-saturation blue reflections in glass.
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i],
+      g = d[i + 1],
+      b = d[i + 2];
+    if (r < 132 || b < g || g < r || b - r > 86) continue;
+    const mix =
+      clip((b - r) / 22) * clip((r - 132) / 40) * clip((86 - b + r) / 24);
+    d[i] += mix * (g * 1.04 - r);
+    d[i + 2] += mix * (g * 0.95 - b);
+  }
+  c.putImageData(frame, 0, 0);
+  lastBottle = pic;
+  balanced = canvas;
+  return canvas;
+}
+function maison(g, h, o, index, u, last) {
+  const { pic, category, labels, power, angle, size, az, mini } = o;
+  const glass = category === "perfume" || category === "glass";
+  const tech = category === "tech";
+  const wide = h < 640,
+    heading = labels.brand,
+    tag = labels.cta || labels.line;
+  const hasCopy = last && (heading || tag);
+  const detail = !last && index % 2 === 1;
+  const e = 0.45 * u + 0.55 * smooth(u);
+  const drift = (e - 0.5) * (detail ? 53 : 22);
+  const zoom = detail ? 1.88 - 0.32 * e : last ? 1.12 - 0.12 * e : 1 + 0.16 * e;
+  const x = (hasCopy && wide ? 502 : 360) + drift;
+  const floor =
+    h * (detail ? 1.19 - 0.11 * e : hasCopy && !wide ? 0.657 : 0.77);
+  const rh = Math.max(h, 405) * zoom,
+    rw = Math.max((rh * 16) / 9, 2 * Math.max(x, 720 - x) + 2);
+  const k =
+    Math.min(
+      (h * (glass ? 0.63 : category === "fashion" ? 0.65 : 0.59)) / pic.height,
+      (wide ? (hasCopy ? 285 : 435) : 565) / pic.width,
+    ) *
+    size *
+    zoom;
+  const w = pic.width * k,
+    v = pic.height * k;
+  g.save();
+  g.fillStyle = "#160f10";
+  g.fillRect(0, 0, 720, h);
+  g.drawImage(room, x - rw * 0.5, floor - rh * 0.762, rw, rh);
+  if (tech || category === "fashion") {
+    g.save();
+    g.globalCompositeOperation = "color";
+    g.fillStyle = tech ? "#4a627c" : "#977469";
+    g.fillRect(0, 0, 720, h);
+    g.restore();
+  }
+  gradient(
+    g,
+    [0, 0, 720, h * 0.36],
+    [
+      [0, "#1b08058a"],
+      [0.46, "#40130800"],
+      [1, "#29140a6b"],
+    ],
+  );
+  g.fillRect(0, 0, 720, h);
+  const shadowDir = Math.cos((az * PI) / 180);
+  glow(
+    g,
+    x + shadowDir * w * 0.32,
+    floor - 3,
+    w * 0.83,
+    Math.max(7, h * 0.024),
+    "#230901ab",
+  );
+  glow(g, x, floor, w * 0.63, Math.max(4, h * 0.016), "#160803ec");
+  if (glass) glow(g, x + 12, floor + 5, w * 0.44, h * 0.027, "#ffb34182");
+  g.save();
+  g.translate(x, floor);
+  g.rotate((angle * PI) / 180);
+  const source = category === "perfume" ? bottle(pic) : pic;
+  const lit = mini
+    ? source
+    : illuminate(
+        source,
+        power,
+        az,
+        index % 2 ? 1 - e : e,
+        Math.max(900, g.canvas.height * 1.35),
+      );
+  g.drawImage(lit, -w / 2, -v, w, v);
+  g.restore();
+  g.save();
+  g.globalCompositeOperation = "multiply";
+  g.translate(x + (0.45 - e) * 312, h / 2);
+  g.rotate(-0.53);
+  gradient(
+    g,
+    [-420, 0, 420, 0],
+    [
+      [0, "#27131991"],
+      [0.31, "#461d095c"],
+      [0.49, "#ffedd506"],
+      [0.7, "#ffc47120"],
+      [0.95, "#36120670"],
+    ],
+  );
+  g.fillRect(-1800, -1800, 3600, 3600);
+  g.restore();
+  if (hasCopy) {
+    const tx = wide ? 211 : 360,
+      ty = h * (wide ? 0.44 : 0.796);
+    gradient(
+      g,
+      wide ? [0, 0, 429, 0] : [0, h * 0.64, 0, h],
+      wide
+        ? [
+            [0, "#190907db"],
+            [0.6, "#28120690"],
+            [1, "#11050000"],
+          ]
+        : [
+            [0, "#12040000"],
+            [1, "#170700ed"],
+          ],
+    );
+    g.fillRect(0, 0, 720, h);
+    caption(
+      g,
+      heading,
+      tx,
+      ty + 6 * (1 - e),
+      wide ? 93 : 108,
+      600,
+      1,
+      wide ? 291 : 580,
+      smooth(u * 4),
+    );
+    caption(
+      g,
+      tag,
+      tx,
+      ty + (heading ? (wide ? 76 : 99) : 0),
+      wide ? 18 : 32,
+      550,
+      2,
+      wide ? 286 : 590,
+      smooth(u * 3),
+    );
+  } else if (!last && labels.hook && detail) {
+    caption(
+      g,
+      labels.hook,
+      360,
+      h * 0.88,
+      wide ? 27 : 40,
+      600,
+      0,
+      600,
+      smooth(u * 5) * smooth((1 - u) * 5),
+    );
   }
   g.restore();
 }

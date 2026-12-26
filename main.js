@@ -1,3 +1,4 @@
+import { typeset, setupLetters, readyLetters } from "./lettering.js";
 import { foley } from "./foley.js";
 import { createIntake } from "./intake.js";
 import { commercial, plan, shotNumber } from "./commercial.js";
@@ -62,14 +63,10 @@ function title(s, y, size, color, width) {
   g.direction = /[\u0600-\u06ff]/.test(s) ? "rtl" : "ltr";
   g.textAlign = "center";
   g.textBaseline = "middle";
-  g.font = "bold " + size + "px Arial, sans-serif";
-  if (g.measureText(s).width > width)
-    g.font =
-      "bold " +
-      (size * width) / g.measureText(s).width +
-      "px Arial, sans-serif";
-  g.fillStyle = color;
-  g.fillText(s, 360, y);
+  g.save();
+  typeset(g, s, size);
+  g.fillText(s, 360, y, width);
+  g.restore();
 }
 function draw() {
   const h = +$("ratio").value;
@@ -202,6 +199,13 @@ function publish(blob, ext) {
 }
 $("render").onclick = async () => {
   if (busy || !ready || $("formBox").disabled) return;
+  try {
+    await readyLetters();
+  } catch {
+    notify(say("فونت بارگیری نشد", "Font unavailable"));
+    return;
+  }
+  if (busy || !ready) return;
   if (effectKey) syncFX();
   run(false);
   if (
@@ -511,6 +515,8 @@ function paint(g, h, t, mini = false) {
   if (style >= 4 || intake.rows.length > 1) {
     commercial(g, h, {
       model: intake.model,
+      category: $("category").value,
+      studio: $("creative").value === "set",
       mini,
       t,
       cuts,
@@ -688,6 +694,7 @@ const ui = setupUI({
   single: () => intake?.rows.length === 1,
   color: () => intake?.rows[0]?.color || "#9355ff",
 });
+setupLetters(ui);
 intake = createIntake({
   ui,
   say,

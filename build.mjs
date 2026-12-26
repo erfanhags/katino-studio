@@ -25,6 +25,7 @@ const files = [
   "192.png",
   "512.png",
   "u2netp.onnx",
+  "product.onnx",
 ];
 for (const name of files) copyFileSync(name, "dist/" + name);
 for (const [folder, names] of [
@@ -83,15 +84,18 @@ for (const name of [
     "node_modules/" + name + "/LICENSE",
     "dist/assets/" + name.split("/").pop() + "-license.txt",
   );
+cpSync("fonts", "dist/fonts", { recursive: true });
 const assets = readdirSync("dist")
   .filter(
-    (n) => !["show", "assets", "sw.js", "demo.png", "demo.jpg"].includes(n),
+    (n) =>
+      !["fonts", "show", "assets", "sw.js", "demo.png", "demo.jpg"].includes(n),
   )
   .concat(
     readdirSync("dist/assets")
       .filter((n) => !n.startsWith("aura"))
       .map((n) => "assets/" + n),
   );
+assets.push(...readdirSync("dist/fonts").map((n) => "fonts/" + n));
 assets.push(...readdirSync("dist/show").map((n) => "show/" + n));
 const version = hash(
   hash(readFileSync("sw.js")) +

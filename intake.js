@@ -1,5 +1,5 @@
 import { reconstruct } from "./reconstruct.js";
-import { removeBackground } from "./ai.js";
+import { recognize, removeBackground } from "./ai.js";
 import { icon } from "./ui.js";
 
 const $ = (id) => document.getElementById(id);
@@ -411,7 +411,27 @@ export function createIntake(api) {
       freeze(false);
     }
   };
+  $("category").onchange = () => {
+    rows[0].category = $("category").value;
+    ui.refresh();
+  };
+  $("creative").onchange = () => ui.refresh();
+  $("cutout").onclick = () => {
+    const { pic } = rows[0],
+      c = buffer(pic.width, pic.height);
+    c.drawImage(pic, 0, 0);
+    c.canvas.toBlob((blob) => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Katino-Cutout.png";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    });
+  };
   function change() {
+    $("direction").hidden = !rows.length;
+    $("category").value = rows[0]?.category || "general";
+    $("cutout").hidden = !rows[0]?.isolated;
     resetModel();
     const n = rows.length;
     if (
@@ -464,6 +484,12 @@ export function createIntake(api) {
           )
             throw Error("Format");
           const entry = await prepare(file, cut);
+          entry.category =
+            rows[0]?.category ||
+            (await recognize(entry.pic).catch((e) => {
+              console.warn(e);
+              return "general";
+            }));
           if (entry.failed) badMask++;
           if (replace) {
             const j = one >= 0 ? one : i;
