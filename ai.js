@@ -140,6 +140,7 @@ export async function recognize(pic) {
     id = scores.indexOf(top);
   const probability = 1 / scores.reduce((a, b) => a + Math.exp(b - top), 0);
   if (probability < 0.09) return "general";
+  if (id === 836 || id === 837) return "eyes";
   if (id === 711) return "perfume";
   return (
     Object.keys(groups).find((key) => groups[key].includes(id)) || "general"

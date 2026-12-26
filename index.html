@@ -172,6 +172,9 @@
               ><span data-en="Product type · editable"
                 >تشخیص محصول · قابل تغییر</span
               ><select id="category">
+                <option value="eyes" data-en="Glasses">عینک</option>
+                <option value="phones" data-en="Headphones">هدفون</option>
+                <option value="buds" data-en="Earbuds">ایرباد</option>
                 <option value="general" data-en="General">عمومی</option>
                 <option value="perfume" data-en="Fragrance">عطر</option>
                 <option value="glass" data-en="Bottle / cosmetics">
@@ -199,12 +202,62 @@
               دانلود برش عکس اول · PNG
             </button>
           </div>
+          <section id="wearTools" hidden class="feature">
+            <label class="pair"
+              ><span data-en="Try on in opening shot"
+                >نمایش روی چهره در شروع تیزر</span
+              ><input id="wear" type="checkbox"
+            /></label>
+            <small
+              data-en="First view: frontal frames or headphones, or a single earbud. Use a portrait with visible ears."
+              >عکس اول نمای روبه‌روی عینک یا هدفون، یا یک گوشی تکی باشه. از
+              پرتره با گوش‌های نمایان استفاده کن.</small
+            >
+            <label class="adjust"
+              ><span data-en="Choose portrait">انتخاب عکس چهره</span
+              ><input hidden id="portrait" type="file" accept="image/*"
+            /></label>
+            <button id="resetFace" data-en="Use sample portrait">
+              چهره نمونه</button
+            ><output id="faceNote"></output>
+            <label
+              ><span data-en="Scale">اندازه</span
+              ><input id="fitScale" type="range" min="35" max="200" value="100"
+            /></label>
+            <label
+              ><span data-en="Horizontal">افقی</span
+              ><input id="dx" type="range" min="-100" max="100" value="0"
+            /></label>
+            <label
+              ><span data-en="Vertical">عمودی</span
+              ><input id="dy" type="range" min="-100" max="100" value="0"
+            /></label>
+            <label
+              ><span data-en="Tilt">شیب</span
+              ><input id="roll" type="range" min="-45" max="45" value="0"
+            /></label>
+          </section>
           <div id="gallery"></div>
           <div class="rowLabel" id="orderHint" hidden>
             <span data-en="First photo is the cover. Use arrows to reorder."
               >عکس اول نمای اصلی است. با فلش‌ها ترتیب را تغییر بده.</span
             >
           </div>
+          <div id="partsBox" hidden class="feature">
+            <strong data-en="Separate parts in first view"
+              >قطعات جدا در عکس اول</strong
+            ><small
+              data-en="Pick a piece for the opening shot. Double click to save PNG."
+              >یک قطعه رو برای نمای اول انتخاب کن. با دوبار کلیک PNG
+              بگیر.</small
+            >
+            <div id="pieces"></div>
+          </div>
+          <label id="automatic" hidden class="feature pair"
+            ><span data-en="Build 3D on export · evenly spaced views only"
+              >ساخت خودکار ۳D با تیزر · فقط نماهای هم‌فاصله دور محصول</span
+            ><input id="autoModel" type="checkbox" checked
+          /></label>
           <details id="modelLab">
             <summary>
               <i data-icon="box"></i
@@ -249,7 +302,14 @@
               dir="auto"
               placeholder="مثلاً عطر نارنج"
           /></label>
-          <button id="fontsQuick">
+          <input type="hidden" id="place" value="-1" /><button
+            id="choosePlace"
+            class="adjust wide"
+          >
+            <i data-icon="box"></i
+            ><span data-en="24 studio environments">۲۴ محیط استودیو</span
+            ><b id="placeLabel"></b></button
+          ><button id="fontsQuick">
             <i data-icon="type"></i
             ><span data-en="64 fonts & text colors"
               >۶۴ فونت و رنگ نوشته‌ها</span
@@ -469,6 +529,13 @@
                 data-en="Studio · product colors"
               >
                 استودیو · رنگ محصول
+              </button>
+              <button
+                id="morePlaces"
+                class="wide accent"
+                data-en="Browse 24 sets"
+              >
+                مشاهده ۲۴ محیط
               </button>
               <div id="looks"></div>
             </div>
@@ -807,6 +874,13 @@
     <div id="toast" role="status">
       <span id="modelStatus"></span><span id="status"></span>
     </div>
+    <dialog id="locations">
+      <div class="heading">
+        <button id="useDefault" data-en="Default studio">استودیوی اصلی</button
+        ><button id="closePlaces" data-en="Close">بستن</button>
+      </div>
+      <div id="places"></div>
+    </dialog>
     <dialog id="letters">
       <div class="typeBar">
         <h2 data-en="Typography">طراحی نوشته‌ها</h2>

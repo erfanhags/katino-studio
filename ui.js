@@ -318,6 +318,8 @@ export function setupUI(api) {
     queueMicrotask(history);
   }
   function pick(i) {
+    $("place").value = -1;
+    $("placeLabel").textContent = "";
     style.selectedIndex = i;
     $("customColor").value =
       i === 8 ? api.color() : i < 4 ? legacyColors[i] : themes[i - 4];
@@ -671,6 +673,7 @@ export function setupUI(api) {
     if (
       mod.open ||
       $("letters").open ||
+      $("locations").open ||
       document.querySelector("main").hidden ||
       document.querySelector("main").inert ||
       /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)

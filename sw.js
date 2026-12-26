@@ -1,5 +1,6 @@
 // The large caption engine is cached only after someone chooses it.
 const optional = (name) =>
+  name.startsWith("vision_") ||
   name.includes(".jsep.") ||
   name === "transformers.min.js" ||
   name === "writer.js";

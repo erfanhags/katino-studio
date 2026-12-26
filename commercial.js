@@ -1,3 +1,4 @@
+import { backdrop } from "./locations.js";
 import { typeset, room } from "./lettering.js";
 import { glow, hue, environment } from "./worlds.js";
 import { stage } from "./stage.js";
@@ -45,7 +46,9 @@ function set(g, h, o, u, hero, index) {
   const wide = h < 640;
   const x = hero && wide ? 485 : 360;
   const a = (az * PI) / 180;
-  if (style >= 4 && style < 8) {
+  if (o.place >= 0) {
+    backdrop(g, h, o.place, t);
+  } else if (style >= 4 && style < 8) {
     if (cacheKey !== style + color) {
       cached = environment(style - 4, color);
       cacheKey = style + color;
@@ -472,6 +475,7 @@ export function commercial(g, h, o) {
     last = index === cuts.length - 2;
   const u = clip((t - cuts[index]) / (cuts[index + 1] - cuts[index]));
   if (
+    o.place < 0 &&
     o.style === 8 &&
     isolated &&
     travel === 0 &&
@@ -480,7 +484,7 @@ export function commercial(g, h, o) {
     !o.model
   )
     return maison(g, h, o, index, u, last);
-  if (o.style === 8 && isolated && travel === 0)
+  if (o.place < 0 && o.style === 8 && isolated && travel === 0)
     return campaign(g, h, o, index, u, last);
   const e = travel === 2 ? 0.5 : smooth(u);
   const wide = h < 640,

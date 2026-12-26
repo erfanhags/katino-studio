@@ -50,3 +50,19 @@ The Studio scene with Cinematic motion and a cutout uses a close-up reveal, over
 The offline type library contains 30 Arabic-script faces checked for Persian letters and 34 Latin faces from Fontsource. Individual license notices live alongside the WOFF2 files in fonts/. The opening sample shows the Graphic option. Studio lighting uses a pre-rendered Cycles set, contact shading and category-specific grading on cutouts. Its geometry and camera motion are approximations. The 3D option still uses the mesh renderer.
 
 The first input uses the [ONNX Model Zoo quantized MobileNetV2](https://github.com/onnx/models/tree/main/validated/vision/classification/mobilenet) ImageNet classifier locally. A subset of class IDs maps to lighting categories. Unsupported or uncertain predictions default to General. Edit the category if the prediction is wrong. The classifier does not identify exact brands. The U²-Net mask is refined with a color-guided filter on uncertain pixels. The PNG button downloads the first cutout before grading. Transparent and reflective objects may retain some background spill.
+
+## ۳۶۰ درجه، قطعات و چهره
+
+برای ۵ تا ۱۰ عکس، ساخت مدل هنگام خروجی به‌صورت پیش‌فرض فعال است. این گزینه برای نماهای هم‌فاصله و مرتب دور محصول است. اگر عکس‌ها زاویه‌های نامنظم دارند، گزینه را خاموش کن. اگر دو عکس آخر از بالا و زیر هستند، آن را در تنظیمات مدل مشخص کن. اگر بازسازی شکست خورد، می‌توانی با یک کلیک دیگر خروجی عکسی بگیری.
+
+پس از حذف پس‌زمینه، قطعات جدا در عکس اول به شکل تصویر کوچک ظاهر می‌شوند. انتخاب هر قطعه آن را در نمای اول نشان می‌دهد و ساخت خودکار مدل کامل را خاموش می‌کند. با دوبار کلیک می‌توانی PNG بگیری. هندسه‌های جدا در مدل خروجی نیز به صورت مش‌های جدا ذخیره می‌شوند. بخش‌های چسبیده به هم به صورت معنایی تفکیک نمی‌شوند.
+
+برای عینک و هدفون نمای اول باید روبه‌رو باشد. برای ایرباد در نمای اول یک گوشی جداشده را وارد کن. نوع محصول را بررسی کن و در صورت نیاز تغییر بده. عکس چهره را با رضایت صاحب عکس انتخاب کن. نور مناسب و گوش‌های نمایان نتیجه بهتری می‌دهند. اندازه، شیب و جای محصول قابل تنظیم هستند.
+
+## Wearable preview and scene library
+
+The 24 procedural sets are six families with four variations each. Backgrounds use cached artwork and camera movement. WebGL product meshes use orbit lighting. The portrait segment uses a 2D composite of the first cutout on a still image, with mirrored earbuds. It does not simulate physical fit, hair occlusion or moving faces. Suggestions combine ImageNet sunglasses classes, silhouette heuristics and product or file names. Earbuds rely on names or manual selection. Transparent holes in frames and headphones must be preserved in the input mask.
+
+[Sample portrait](https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=1500&q=93) via [Unsplash](https://unsplash.com/license), used as an illustrative model without endorsement. Sample alignment is preset. User portraits are processed in the browser with [MediaPipe Face Detector](https://ai.google.dev/edge/mediapipe/solutions/vision/face_detector), [BlazeFace short range](https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite) and the Apache-2.0 MediaPipe Tasks Vision runtime. The runtime loads on the first custom portrait, which requires access to the site. No face matching or identity recognition is performed.
+
+Run feature_test.py with KATINO_URL pointing at the built site to check six-photo automatic export, two separate GLB meshes, 24 scenes and local face detection.

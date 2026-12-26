@@ -1,3 +1,5 @@
+import { locations } from "./locations.js";
+import { parts, fitting, wearableName, classifyShape } from "./fitting.js";
 import { reconstruct } from "./reconstruct.js";
 import { recognize, removeBackground } from "./ai.js";
 import { icon } from "./ui.js";
@@ -294,6 +296,50 @@ export function createIntake(api) {
     });
   }
   let model = null;
+  locations(api);
+  const syncFit = fitting(api, rows, freeze);
+  function separate() {
+    const row = rows[0],
+      host = $("pieces");
+    host.replaceChildren();
+    const pieces = row?.isolated ? parts(row.pic) : [];
+    $("partsBox").hidden = !pieces.length;
+    if (!pieces.length) return;
+    row.piece = null;
+    for (const [i, pic] of [row.pic, ...pieces].entries()) {
+      const btn = document.createElement("button"),
+        thumb = buffer(96, 96);
+      const k = 90 / Math.max(pic.width, pic.height);
+      thumb.drawImage(
+        pic,
+        48 - (pic.width * k) / 2,
+        48 - (pic.height * k) / 2,
+        pic.width * k,
+        pic.height * k,
+      );
+      btn.append(thumb.canvas);
+      btn.classList.toggle("picked", i === 0);
+      btn.onclick = () => {
+        row.piece = i ? pic : null;
+        for (const el of host.children)
+          el.classList.toggle("picked", el === btn);
+        if (i) {
+          $("autoModel").checked = false;
+          resetModel();
+        }
+        api.jump(0.09);
+        ui.refresh();
+      };
+      if (i)
+        btn.ondblclick = () => {
+          const a = document.createElement("a");
+          a.href = pic.toDataURL();
+          a.download = "part-" + i + ".png";
+          a.click();
+        };
+      host.append(btn);
+    }
+  }
   $("demo3d").onclick = async () => {
     if (rows.length || processing) return;
     freeze(true);
@@ -343,6 +389,7 @@ export function createIntake(api) {
     $("modelNote").textContent = "";
   }
   $("flat").onclick = () => {
+    $("autoModel").checked = false;
     resetModel();
     ui.refresh();
     jump(0);
@@ -413,6 +460,8 @@ export function createIntake(api) {
   };
   $("category").onchange = () => {
     rows[0].category = $("category").value;
+    syncFit();
+    api.jump(0.1);
     ui.refresh();
   };
   $("creative").onchange = () => ui.refresh();
@@ -432,6 +481,10 @@ export function createIntake(api) {
     $("direction").hidden = !rows.length;
     $("category").value = rows[0]?.category || "general";
     $("cutout").hidden = !rows[0]?.isolated;
+    syncFit();
+    separate();
+    $("automatic").hidden = rows.length < 5;
+    if (!rows.length) $("autoModel").checked = true;
     resetModel();
     const n = rows.length;
     if (
@@ -486,6 +539,8 @@ export function createIntake(api) {
           const entry = await prepare(file, cut);
           entry.category =
             rows[0]?.category ||
+            wearableName(file.name) ||
+            (entry.isolated && classifyShape(entry.pic)) ||
             (await recognize(entry.pic).catch((e) => {
               console.warn(e);
               return "general";
@@ -601,17 +656,51 @@ export function createIntake(api) {
     };
   $("productName").oninput = (e) => {
     $("brand").value = e.target.value;
+    const inferred = wearableName(e.target.value);
+    if (rows.length && inferred && $("category").value !== inferred) {
+      $("category").value = inferred;
+      $("category").onchange();
+    }
     $("projectName").textContent =
       e.target.value.trim() || say("تیزر محصول", "Product film");
     if (rows.length && !model) jump(0);
   };
-  $("make").onclick = () => {
+  async function exportProject() {
+    if (!rows.length) return;
+    if (!processing && !model && rows.length >= 5 && $("autoModel").checked) {
+      await $("build3d").onclick();
+      if (!model) {
+        showForm();
+        $("modelLab").open = true;
+        $("autoModel").checked = false;
+        error(
+          say(
+            "مدل ساخته نشد. برای خروجی با عکس‌ها دوباره ساخت تیزر را بزن.",
+            "3D unavailable. Click Create video again for photo mode.",
+          ),
+        );
+        return;
+      }
+    }
+    if (!processing) api.render();
+  }
+  $("make").onclick = async () => {
     if (!rows.length) {
       $("file").click();
       return;
     }
-    if (!processing) api.render();
+    await exportProject();
   };
+  $("render").addEventListener(
+    "click",
+    (e) => {
+      if (!model && rows.length >= 5 && $("autoModel").checked) {
+        e.stopImmediatePropagation();
+        exportProject();
+      }
+    },
+    true,
+  );
   $("manage").onclick = $("more").onclick = showForm;
   $("advanced").onclick = edit;
   $("editAgain").onclick = () => {

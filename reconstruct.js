@@ -45,6 +45,62 @@ function relax(positions, normals, size) {
   }
 }
 
+// Group disconnected triangle islands before export. UV seams duplicate
+// vertices, so weld by the exact shared position for connectivity only.
+function islands(mesh) {
+  const { position, normal, uv } = mesh.geometry.attributes;
+  const parents = Int32Array.from({ length: position.count / 3 }, (_, i) => i),
+    seen = new Map();
+  function root(i) {
+    while (parents[i] !== i) {
+      parents[i] = parents[parents[i]];
+      i = parents[i];
+    }
+    return i;
+  }
+  const bits = new Uint32Array(
+    position.array.buffer,
+    position.array.byteOffset,
+    position.array.length,
+  );
+  for (let i = 0; i < position.count; i++) {
+    const k = i * 3,
+      key = bits[k] + "," + bits[k + 1] + "," + bits[k + 2],
+      triangle = Math.floor(i / 3);
+    if (seen.has(key)) parents[root(triangle)] = root(seen.get(key));
+    else seen.set(key, triangle);
+  }
+  const parts = new Map();
+  for (let i = 0; i < parents.length; i++) {
+    const id = root(i);
+    if (!parts.has(id)) parts.set(id, []);
+    parts.get(id).push(i);
+  }
+  const sorted = [...parts.values()].sort((a, b) => b.length - a.length);
+  if (sorted.length < 2 || sorted[1].length < parents.length * 0.003)
+    return mesh;
+  const group = new T.Group();
+  for (let i = sorted.length - 1; i > 0; i--)
+    if (i > 15 || sorted[i].length < parents.length * 0.003) {
+      for (const tri of sorted.pop()) sorted[0].push(tri);
+    }
+  for (const triangles of sorted) {
+    const geo = new T.BufferGeometry();
+    for (const [name, attr] of Object.entries({ position, normal, uv })) {
+      const step = attr.itemSize * 3,
+        a = new Float32Array(triangles.length * step);
+      triangles.forEach((tri, j) =>
+        a.set(attr.array.subarray(tri * step, tri * step + step), j * step),
+      );
+      geo.setAttribute(name, new T.BufferAttribute(a, attr.itemSize));
+    }
+    const piece = new T.Mesh(geo, mesh.material);
+    piece.name = "Part " + (group.children.length + 1);
+    group.add(piece);
+  }
+  return group;
+}
+
 // Level, equally spaced orthographic turntable views. Trimmed silhouette height
 // supplies the scale. The optional last pair looks down and up respectively.
 export async function reconstruct(rows, caps, progress) {
@@ -196,6 +252,9 @@ export async function reconstruct(rows, caps, progress) {
     antialias: true,
     preserveDrawingBuffer: true,
   });
+  // Softer moving key and a rear strip light keep form legible during orbit.
+  const strip = new T.DirectionalLight(0xffefcf, 1.05);
+  scene.add(strip);
   const width = Math.max(dims.x, dims.z),
     height = dims.y;
   function draw(g, w, h, yaw, pitch, power, az, mini) {
@@ -214,6 +273,10 @@ export async function reconstruct(rows, caps, progress) {
     camera.updateProjectionMatrix();
     key.position.set(Math.sin(az * 0.01745) * 4, 3, 4);
     key.intensity = power * 0.025;
+    strip.position.set(-4, 1.5 + Math.cos(yaw), -1 + 2 * Math.sin(yaw));
+    strip.intensity = power * 0.013;
+    rim.intensity = power * 0.032;
+    rim.position.set(3 * Math.cos(0.4 * yaw), 2, -3);
     mesh.rotation.set(pitch, -yaw, 0, "XYZ");
     renderer.render(scene, camera);
     const d = length * Math.min(w / width, h / height);
@@ -227,7 +290,7 @@ export async function reconstruct(rows, caps, progress) {
     async save() {
       const product = mesh.clone();
       product.rotation.set(0, 0, 0);
-      const data = await new GLTFExporter().parseAsync(product, {
+      const data = await new GLTFExporter().parseAsync(islands(product), {
         binary: true,
       });
       return new Blob([data], { type: "model/gltf-binary" });

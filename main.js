@@ -1,3 +1,4 @@
+import { tryOn } from "./fitting.js";
 import { typeset, setupLetters, readyLetters } from "./lettering.js";
 import { foley } from "./foley.js";
 import { createIntake } from "./intake.js";
@@ -500,11 +501,13 @@ function paint(g, h, t, mini = false) {
   const style = $("styleId").selectedIndex,
     spin = +$("spin").value,
     scale = +$("size").value / 100;
+  if (!intake?.rows.length) return;
+  if (tryOn(g, h, intake.rows[0], t)) return;
+  if ($("wear").checked && t >= 0.48) t = (t - 0.48) / 0.52;
   const cuts = cutList(),
     idx = shotNumber(cuts, t);
-  if (!intake?.rows.length) return;
   const row = intake.rows[idx % intake.rows.length];
-  const { pic } = row;
+  const pic = !idx && !intake.model && row.piece ? row.piece : row.pic;
   isolated = row.isolated;
   if (!pic?.width || pic.complete === false) return;
   const labels = {};
@@ -514,6 +517,7 @@ function paint(g, h, t, mini = false) {
   const az = +$("az").value;
   if (style >= 4 || intake.rows.length > 1) {
     commercial(g, h, {
+      place: +$("place").value,
       model: intake.model,
       category: $("category").value,
       studio: $("creative").value === "set",

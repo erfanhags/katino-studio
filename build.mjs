@@ -26,6 +26,7 @@ const files = [
   "512.png",
   "u2netp.onnx",
   "product.onnx",
+  "face.tflite",
 ];
 for (const name of files) copyFileSync(name, "dist/" + name);
 for (const [folder, names] of [
@@ -85,6 +86,10 @@ for (const name of [
     "dist/assets/" + name.split("/").pop() + "-license.txt",
   );
 cpSync("fonts", "dist/fonts", { recursive: true });
+const vision = "node_modules/@mediapipe/tasks-vision/";
+copyFileSync(vision + "vision_bundle.mjs", "dist/vision_bundle.mjs");
+for (const name of readdirSync(vision + "wasm"))
+  copyFileSync(vision + "wasm/" + name, "dist/" + name);
 const assets = readdirSync("dist")
   .filter(
     (n) =>
